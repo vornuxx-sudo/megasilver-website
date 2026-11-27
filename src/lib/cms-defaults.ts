@@ -192,7 +192,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     },
     navHome: { uz: "Bosh sahifa", ru: "Главная", en: "Home" },
     navCatalog: { uz: "Katalog", ru: "Каталог", en: "Catalog" },
-    navWishlist: { uz: "Tanlanganlar", ru: "Избранное", en: "Wishlist" },
+    navWishlist: { uz: "Sevimlilar", ru: "Избранное", en: "Wishlist" },
     collectionsTitle: { uz: "Kolleksiyalar", ru: "Коллекции", en: "Featured Collections" },
     newArrivalsTitle: { uz: "Yangi kelganlar", ru: "Новинки", en: "New Arrivals" },
     bestSellersTitle: { uz: "Eng ko'p sotilganlar", ru: "Хиты продаж", en: "Best Sellers" },

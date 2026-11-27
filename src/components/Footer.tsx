@@ -23,8 +23,8 @@ export function Footer() {
       <div className="store-container px-4 sm:px-6">
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-editorial text-3xl tracking-[0.16em] text-ivory">
-              {storeData?.settings.brand_name?.split("|")[0]?.trim() || "MEGA SILVER"}
+            <p className="font-editorial text-3xl uppercase tracking-[0.16em] text-ivory">
+              {(storeData?.settings?.brand_name?.split("|")[0]?.trim() || "MEGA SILVER").toUpperCase()}
             </p>
             <p className="mt-1 text-xs tracking-[0.28em] text-gold uppercase">SEREBRO 925</p>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-silver/80">

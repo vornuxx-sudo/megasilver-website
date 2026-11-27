@@ -54,7 +54,7 @@ export function Header() {
   }, [checkAccessFn]);
 
   const cms = storeData?.settings?.site_content;
-  const brandName = storeData?.settings?.brand_name || "MEGA SILVER";
+  const brandName = (storeData?.settings?.brand_name?.split("|")[0]?.trim() || "MEGA SILVER").toUpperCase();
   const announcement = cms?.captions?.announcement?.[lang] || copy.announcement;
   const navHome = cms?.captions?.navHome?.[lang] || copy.nav.home;
   const navCatalog = cms?.captions?.navCatalog?.[lang] || copy.nav.catalog;
@@ -79,8 +79,8 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-border bg-ivory/95 backdrop-blur-md">
         <div className="store-container flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
           <Link to="/" className="flex flex-col leading-none group">
-            <span className="font-editorial text-xl tracking-[0.16em] text-foreground sm:text-2xl">
-              {brandName.split("|")[0]?.trim() || "MEGA SILVER"}
+            <span className="font-editorial text-xl uppercase tracking-[0.16em] text-foreground sm:text-2xl">
+              {brandName}
             </span>
             <span className="mt-0.5 text-[10px] tracking-[0.28em] text-gold uppercase">
               SEREBRO 925
