@@ -6,6 +6,7 @@ import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { getStorefrontData } from "@/lib/store.functions";
 import type { SiteContent } from "@/lib/types";
+import logoAsset from "@/assets/mega-silver-logo.png.asset.json";
 
 export function Footer() {
   const { lang } = useStore();
@@ -52,9 +53,14 @@ export function Footer() {
       <div className="store-container px-4 sm:px-6">
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-editorial text-3xl uppercase tracking-[0.16em] text-ivory">
-              {(storeData?.settings?.brand_name?.split("|")[0]?.trim() || "MEGA SILVER").toUpperCase()}
-            </p>
+            <Link to="/" className="inline-block" aria-label="Mega Silver">
+              <img
+                src={cms?.codeOverrides?.headerConfig?.logoUrl || logoAsset.url}
+                alt={storeData?.settings?.brand_name || "Mega Silver | SEREBRO 925"}
+                className={`h-24 w-auto max-w-full object-contain ${cms?.codeOverrides?.headerConfig?.logoUrl ? "" : "invert"}`}
+                loading="lazy"
+              />
+            </Link>
             <p className="mt-1 text-xs tracking-[0.28em] text-gold uppercase">SEREBRO 925</p>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-silver/80">
               {cms?.captions?.footerTagline?.[lang] || copy.footer.tagline}

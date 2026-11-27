@@ -14,3 +14,4 @@
   - [x] Surface Click transfer code (`50510053331244194954`) + "Open Click App" button directly in checkout and require receipt upload for Click/Payme verification
   - [x] Fix Telegram manager handle to `@BEKZOD_DJUMAYEV` (`https://t.me/BEKZOD_DJUMAYEV`) across DB & code
   - [x] Tighten checkout name & address validation
+- [x] Add the uploaded logo to the desktop/mobile store header and footer, preserving the admin logo override, and replace the browser favicon.

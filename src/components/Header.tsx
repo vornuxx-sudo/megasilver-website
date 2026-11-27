@@ -9,6 +9,7 @@ import { checkAdminAccess } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { getStorefrontData } from "@/lib/store.functions";
 import type { SiteContent } from "@/lib/types";
+import logoAsset from "@/assets/mega-silver-logo.png.asset.json";
 
 export function Header() {
   const { lang, setLang, cartCount, wishlist, setCartOpen, telegram } = useStore();
@@ -102,24 +103,13 @@ export function Header() {
         }}
       >
         <div className="store-container flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
-          <Link to="/" className="flex flex-col leading-none group">
-            {hdr?.logoUrl ? (
+          <Link to="/" className="flex shrink-0 flex-col leading-none group" aria-label={brandName}>
               <img
-                src={hdr.logoUrl}
+                src={hdr?.logoUrl || logoAsset.url}
                 alt={brandName}
-                style={{ height: `${hdr.logoHeightPx || 32}px` }}
-                className="w-auto object-contain"
+                style={hdr?.logoUrl ? { height: `${hdr.logoHeightPx || 32}px` } : undefined}
+                className="h-12 w-auto max-w-28 object-contain lg:h-16"
               />
-            ) : (
-              <>
-                <span className="font-editorial text-xl uppercase tracking-[0.16em] text-foreground sm:text-2xl">
-                  {brandName}
-                </span>
-                <span className="mt-0.5 text-[10px] tracking-[0.28em] text-gold uppercase">
-                  SEREBRO 925
-                </span>
-              </>
-            )}
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
