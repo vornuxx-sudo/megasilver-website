@@ -1,6 +1,8 @@
 import type {
+  BuilderCodeOverrides,
   Category,
   HomeSectionConfig,
+  HomeSectionId,
   Language,
   PaymentDetails,
   Product,
@@ -31,6 +33,8 @@ export const DEFAULT_THEME: Required<SiteTheme> = {
   cardShadow: "none",
   sectionSpacing: "standard",
   containerWidth: "1280px",
+  letterSpacing: "normal",
+  animationsEnabled: true,
 };
 
 export const BUILTIN_THEME_PRESETS: SavedThemePreset[] = [
@@ -82,18 +86,61 @@ export const BUILTIN_THEME_PRESETS: SavedThemePreset[] = [
   },
 ];
 
-export const DEFAULT_SECTIONS: HomeSectionConfig[] = [
-  { id: "hero", visible: true },
-  { id: "collections", visible: true },
-  { id: "new_arrivals", visible: true },
-  { id: "editorial", visible: true },
-  { id: "best_sellers", visible: true },
-  { id: "why_choose", visible: true },
-  { id: "authenticity_care", visible: true },
-  { id: "instagram", visible: true },
-  { id: "faq", visible: true },
-  { id: "location_contact", visible: true },
+export const ALL_SECTION_TYPES: ReadonlyArray<{
+  id: HomeSectionId;
+  label: string;
+  description: string;
+}> = [
+  { id: "hero", label: "Hero Banner", description: "Full-bleed luxury photography with headline & CTA" },
+  { id: "collections", label: "Category Collections", description: "Browse jewelry categories grid" },
+  { id: "new_arrivals", label: "New Arrivals", description: "Latest silver pieces showcase" },
+  { id: "best_sellers", label: "Best Sellers", description: "Most popular pieces grid" },
+  { id: "product_grid", label: "Custom Product Grid", description: "Configurable category, sort, columns & count" },
+  { id: "editorial", label: "Editorial Story", description: "Split image & editorial brand narrative" },
+  { id: "brand_story", label: "Brand Story & Craft", description: "Rich editorial narrative block" },
+  { id: "why_choose", label: "Why Choose Mega Silver", description: "Three-column boutique value pillars" },
+  { id: "authenticity_care", label: "925 Authenticity & Exchange", description: "Silver purity, care & old silver trade-in" },
+  { id: "testimonials", label: "Client Notes & Highlights", description: "Curated boutique assurances & highlights" },
+  { id: "instagram", label: "Instagram Gallery", description: "Visual boutique lookbook strip" },
+  { id: "newsletter", label: "Boutique Updates & VIP", description: "Telegram/contact subscription banner" },
+  { id: "faq", label: "Frequently Asked Questions", description: "Expandable trilingual FAQ accordion" },
+  { id: "location_contact", label: "Samarkand Boutique & Contacts", description: "Yandex Maps, Taxi & direct messaging" },
+  { id: "custom_banner", label: "Promotional Banner", description: "Custom headline, image, text & CTA button" },
 ];
+
+const VALID_SECTION_IDS = new Set<string>(ALL_SECTION_TYPES.map((s) => s.id));
+
+export const DEFAULT_SECTIONS: HomeSectionConfig[] = [
+  { instanceId: "sec-hero-1", id: "hero", visible: true },
+  { instanceId: "sec-collections-1", id: "collections", visible: true },
+  { instanceId: "sec-new-arrivals-1", id: "new_arrivals", visible: true },
+  { instanceId: "sec-editorial-1", id: "editorial", visible: true },
+  { instanceId: "sec-best-sellers-1", id: "best_sellers", visible: true },
+  { instanceId: "sec-why-choose-1", id: "why_choose", visible: true },
+  { instanceId: "sec-authenticity-care-1", id: "authenticity_care", visible: true },
+  { instanceId: "sec-instagram-1", id: "instagram", visible: true },
+  { instanceId: "sec-faq-1", id: "faq", visible: true },
+  { instanceId: "sec-location-contact-1", id: "location_contact", visible: true },
+];
+
+export const DEFAULT_CODE_OVERRIDES: BuilderCodeOverrides = {
+  globalCss: "/* Mega Silver Global Custom CSS */\n",
+  responsiveCss: "/* Mobile & Tablet Responsive Overrides */\n",
+  animationsCss: "/* Custom Keyframes & Transitions */\n",
+  headerConfig: {
+    logoUrl: "",
+    logoHeightPx: 32,
+    sticky: true,
+    bgColor: "",
+    textColor: "",
+    showAnnouncement: true,
+  },
+  footerConfig: {
+    bgColor: "",
+    textColor: "",
+    copyrightText: "",
+  },
+};
 
 export const DEFAULT_PAYMENT_DETAILS: PaymentDetails = {
   card_number: "",
@@ -225,12 +272,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     },
   },
   sections: DEFAULT_SECTIONS,
+  codeOverrides: DEFAULT_CODE_OVERRIDES,
   contacts: {
     ownerName: "Begzod Jumaev",
     phonePrimary: "+998 97 612 77 72",
     phoneSecondary: "+998 90 464 77 72",
     telegramChannelUrl: "https://t.me/Megaasilver",
-    telegramOwnerUrl: "https://t.me/Megaasilver",
+    telegramOwnerUrl: "https://t.me/BEKZOD_DJUMAYEV",
     instagramUrl: "https://www.instagram.com/mega_silver_uz/",
     youtubeUrl: "https://www.youtube.com/@mega_silver_uz",
     whatsappUrl: "https://wa.me/998976127772",
@@ -302,15 +350,34 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   ],
 };
 
+export function normalizeSections(raw: unknown): HomeSectionConfig[] {
+  if (!Array.isArray(raw)) return DEFAULT_SECTIONS;
+  return raw
+    .filter((s): s is HomeSectionConfig => Boolean(s && typeof s === "object" && VALID_SECTION_IDS.has(String((s as { id?: unknown }).id))))
+    .map((s, idx) => ({
+      ...s,
+      instanceId: s.instanceId || `sec-${s.id}-${idx + 1}`,
+      visible: s.visible !== false,
+    }));
+}
+
 export function mergeSiteContent(raw: unknown): SiteContent {
   const partial = (raw && typeof raw === "object" ? raw : {}) as Partial<SiteContent>;
-  const mergedSections =
-    Array.isArray(partial.sections) && partial.sections.length > 0
-      ? [
-          ...partial.sections.filter((s) => DEFAULT_SECTIONS.some((d) => d.id === s.id)),
-          ...DEFAULT_SECTIONS.filter((d) => !partial.sections!.some((s) => s.id === d.id)),
-        ]
-      : DEFAULT_SECTIONS;
+  const mergedSections = Array.isArray(partial.sections)
+    ? normalizeSections(partial.sections)
+    : DEFAULT_SECTIONS;
+  const codeOverrides: BuilderCodeOverrides = {
+    ...DEFAULT_CODE_OVERRIDES,
+    ...(partial.codeOverrides ?? {}),
+    headerConfig: {
+      ...DEFAULT_CODE_OVERRIDES.headerConfig,
+      ...(partial.codeOverrides?.headerConfig ?? {}),
+    },
+    footerConfig: {
+      ...DEFAULT_CODE_OVERRIDES.footerConfig,
+      ...(partial.codeOverrides?.footerConfig ?? {}),
+    },
+  };
 
   return {
     theme: { ...DEFAULT_THEME, ...(partial.theme ?? {}) },
@@ -372,6 +439,7 @@ export function mergeSiteContent(raw: unknown): SiteContent {
       },
     },
     sections: mergedSections,
+    codeOverrides,
     contacts: {
       ...DEFAULT_SITE_CONTENT.contacts,
       ...(partial.contacts ?? {}),

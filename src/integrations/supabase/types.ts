@@ -535,6 +535,33 @@ export type Database = {
         }
         Relationships: []
       }
+      section_templates: {
+        Row: {
+          config: Json
+          created_at: string
+          created_by_email: string | null
+          id: string
+          name: string
+          section_type: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          name: string
+          section_type: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          name?: string
+          section_type?: string
+        }
+        Relationships: []
+      }
       site_versions: {
         Row: {
           created_at: string
@@ -565,6 +592,87 @@ export type Database = {
           settings_snapshot?: Json
           site_content?: Json
           version_number?: number
+        }
+        Relationships: []
+      }
+      store_media: {
+        Row: {
+          alt_text: string
+          created_at: string
+          folder: string
+          id: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by_email: string | null
+          url: string
+        }
+        Insert: {
+          alt_text?: string
+          created_at?: string
+          folder?: string
+          id?: string
+          mime_type?: string
+          name: string
+          size_bytes?: number
+          storage_path: string
+          uploaded_by_email?: string | null
+          url: string
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          folder?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_by_email?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
+      store_pages: {
+        Row: {
+          created_at: string
+          draft_sections: Json | null
+          id: string
+          is_published: boolean
+          meta_description: string
+          sections: Json
+          slug: string
+          title_en: string
+          title_ru: string
+          title_uz: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          draft_sections?: Json | null
+          id?: string
+          is_published?: boolean
+          meta_description?: string
+          sections?: Json
+          slug: string
+          title_en: string
+          title_ru: string
+          title_uz: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          draft_sections?: Json | null
+          id?: string
+          is_published?: boolean
+          meta_description?: string
+          sections?: Json
+          slug?: string
+          title_en?: string
+          title_ru?: string
+          title_uz?: string
+          updated_at?: string
         }
         Relationships: []
       }

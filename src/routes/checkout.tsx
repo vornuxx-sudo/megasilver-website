@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Copy, ExternalLink, Send, ShieldCheck, Upload } from "lucide-react";
+import { Clock, Copy, ExternalLink, Lock, Send, ShieldCheck, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { storefrontQueryOptions } from "./index";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
@@ -65,11 +66,25 @@ function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("samarkand_courier");
   const [address, setAddress] = useState("");
   const [instructions, setInstructions] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("naqd");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("click");
+  const [authChecked, setAuthChecked] = useState(false);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<ConfirmedOrderState | null>(null);
   const [receiptUploading, setReceiptUploading] = useState(false);
   const [receiptUploaded, setReceiptUploaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(({ data: u }) => {
+      if (!active) return;
+      setSignedInEmail(u.user?.email ?? null);
+      setAuthChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (telegram.user) {
@@ -154,6 +169,36 @@ function CheckoutPage() {
     e.preventDefault();
     if (submitting || cart.length === 0) return;
 
+    if (!signedInEmail) {
+      toast.error(
+        lang === "ru"
+          ? "Войдите в аккаунт перед оформлением заказа"
+          : lang === "en"
+            ? "Please sign in to your account before submitting an order"
+            : "Buyurtma berish uchun avval hisobingizga kiring"
+      );
+      return;
+    }
+    if (fullName.trim().length < 4 || !/[a-zA-Zа-яА-ЯёЁ\u0400-\u04FF]{2,}/.test(fullName)) {
+      toast.error(
+        lang === "ru"
+          ? "Укажите настоящее имя и фамилию (минимум 4 символа)"
+          : lang === "en"
+            ? "Please enter your real full name (at least 4 characters)"
+            : "Iltimos, haqiqiy ism va familiyangizni kiriting (kamida 4 belgi)"
+      );
+      return;
+    }
+    if (deliveryMethod !== "samarkand_pickup" && address.trim().length < 8) {
+      toast.error(
+        lang === "ru"
+          ? "Укажите полный адрес доставки (улица, дом, ориентир)"
+          : lang === "en"
+            ? "Please enter a complete delivery address (at least 8 characters)"
+            : "Iltimos, to'liq yetkazib berish manzilini kiriting (ko'cha, uy, mo'ljal)"
+      );
+      return;
+    }
     if (!fullName.trim() || !address.trim()) {
       toast.error(copy.checkout.requiredFields);
       return;
@@ -219,10 +264,17 @@ function CheckoutPage() {
       <div className="section-ivory pb-24 pt-12 sm:py-20">
         <div className="mx-auto max-w-xl px-4">
           <div className="border border-border bg-card p-8 text-center sm:p-10">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-gold stroke-[1.5]" />
+            <Clock className="mx-auto h-12 w-12 text-gold stroke-[1.5]" />
             <h1 className="mt-5 font-editorial text-4xl font-normal text-obsidian">
               {copy.checkout.confirmedTitle}
             </h1>
+            <p className="mt-3 border border-gold/50 bg-ivory p-3 text-xs leading-relaxed text-obsidian">
+              {lang === "ru"
+                ? "Заказ еще НЕ подтвержден. Менеджер проверит наличие нужного размера и ваш чек об оплате, после чего подтвердит заказ."
+                : lang === "en"
+                  ? "Your order is NOT confirmed yet. Our manager will verify exact size availability and your payment receipt before confirming."
+                  : "Buyurtmangiz hali TASDIQLANMAGAN. Menejerimiz kerakli o'lcham mavjudligi va to'lov chekingizni tekshirgandan so'ng buyurtmani tasdiqlaydi."}
+            </p>
             <p className="mt-3 text-xs tracking-[0.2em] uppercase text-muted-foreground">
               {copy.checkout.orderNumber}
             </p>
@@ -338,6 +390,38 @@ function CheckoutPage() {
                 {copy.checkout.backToCatalog}
               </Link>
             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (authChecked && !signedInEmail) {
+    return (
+      <div className="section-ivory pb-24 pt-12 sm:py-20">
+        <div className="mx-auto max-w-md px-4 text-center">
+          <div className="border border-border bg-card p-8 sm:p-10">
+            <Lock className="mx-auto h-10 w-10 text-gold stroke-[1.5]" />
+            <h1 className="mt-4 font-editorial text-3xl text-obsidian">
+              {lang === "ru"
+                ? "Требуется вход в аккаунт"
+                : lang === "en"
+                  ? "Account Required to Order"
+                  : "Buyurtma uchun hisobga kiring"}
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {lang === "ru"
+                ? "Для оформления заказа и отслеживания проверки оплаты войдите или зарегистрируйтесь с настоящим email."
+                : lang === "en"
+                  ? "Please sign in or create a verified account to submit your order request and track payment verification. Your cart is saved."
+                  : "Buyurtma so'rovini yuborish va to'lov tasdig'ini kuzatish uchun tasdiqlangan hisobingizga kiring. Savatingiz saqlanadi."}
+            </p>
+            <Link
+              to="/account"
+              className="store-btn-primary mt-6 inline-flex w-full items-center justify-center py-3.5 text-xs font-semibold tracking-[0.2em] uppercase"
+            >
+              {lang === "ru" ? "Войти / Регистрация" : lang === "en" ? "Sign In / Create Account" : "Kirish / Ro'yxatdan o'tish"}
+            </Link>
           </div>
         </div>
       </div>
@@ -552,6 +636,44 @@ function CheckoutPage() {
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
                 {copy.checkout.paymentNote}
               </p>
+
+              {paymentMethod === "click" && (
+                <div className="mt-4 border border-gold/60 bg-card p-4 text-xs space-y-3">
+                  <p className="font-semibold uppercase tracking-wider text-obsidian">
+                    Click · {paymentDetails?.card_label || "Aloqa Bank **1546"}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {lang === "ru"
+                      ? "Нажмите кнопку ниже — код перевода скопируется и откроется Click. После оплаты отправьте заявку и загрузите чек для проверки владельцем."
+                      : lang === "en"
+                        ? "Tap below to copy our Click transfer code and open the Click app. After paying, submit your request and upload your receipt screenshot for owner verification."
+                        : "Quyidagi tugmani bosing — o'tkazma kodi nusxalanadi va Click ilovasi ochiladi. To'lovdan so'ng so'rov yuborib, tekshiruv uchun chek skrinshotini yuklang."}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 border border-border bg-ivory px-3 py-2 font-mono text-obsidian">
+                    <span className="truncate">{clickCode}</span>
+                    <button
+                      type="button"
+                      onClick={() => void openClickWithCode()}
+                      className="inline-flex shrink-0 items-center gap-1 text-[11px] font-sans font-semibold uppercase text-gold"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void openClickWithCode()}
+                    className="inline-flex w-full items-center justify-center gap-2 bg-gold py-2.5 text-xs font-semibold uppercase tracking-wider text-obsidian"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {lang === "ru"
+                      ? "Открыть Click и скопировать код"
+                      : lang === "en"
+                        ? "Copy Transfer Code & Open Click App"
+                        : "Kodni nusxalab Click ilovasini ochish"}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

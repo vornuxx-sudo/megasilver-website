@@ -121,6 +121,8 @@ export interface SiteTheme {
   cardShadow?: "none" | "subtle" | "elevated";
   sectionSpacing?: "compact" | "standard" | "generous";
   containerWidth?: "1140px" | "1280px" | "1440px";
+  letterSpacing?: "tight" | "normal" | "wide";
+  animationsEnabled?: boolean;
 }
 
 export interface SavedThemePreset {
@@ -136,15 +138,63 @@ export type HomeSectionId =
   | "new_arrivals"
   | "editorial"
   | "best_sellers"
+  | "product_grid"
+  | "brand_story"
   | "why_choose"
   | "authenticity_care"
+  | "testimonials"
   | "instagram"
+  | "newsletter"
   | "faq"
-  | "location_contact";
+  | "location_contact"
+  | "custom_banner";
+
+export interface SectionStyleConfig {
+  backgroundColor?: string;
+  textColor?: string;
+  alignment?: "left" | "center" | "right";
+  paddingY?: "compact" | "standard" | "generous";
+  overlayOpacity?: number;
+  height?: "compact" | "standard" | "tall";
+  imageUrl?: string;
+  mobileImageUrl?: string;
+  customClass?: string;
+  productLimit?: number;
+  gridColumns?: 2 | 3 | 4;
+  categorySlug?: string;
+  sortBy?: "newest" | "price_asc" | "price_desc" | "popular";
+  title?: Partial<TrilingualText>;
+  subtitle?: Partial<TrilingualText>;
+  body?: Partial<TrilingualText>;
+  ctaLabel?: Partial<TrilingualText>;
+  ctaHref?: string;
+}
 
 export interface HomeSectionConfig {
+  instanceId?: string;
   id: HomeSectionId;
   visible: boolean;
+  label?: string;
+  settings?: SectionStyleConfig;
+}
+
+export interface BuilderCodeOverrides {
+  globalCss: string;
+  responsiveCss: string;
+  animationsCss: string;
+  headerConfig?: {
+    logoUrl?: string;
+    logoHeightPx?: number;
+    sticky?: boolean;
+    bgColor?: string;
+    textColor?: string;
+    showAnnouncement?: boolean;
+  };
+  footerConfig?: {
+    bgColor?: string;
+    textColor?: string;
+    copyrightText?: string;
+  };
 }
 
 export interface PaymentDetails {
@@ -187,6 +237,7 @@ export interface SiteContent {
     footerTagline: TrilingualText;
   };
   sections: HomeSectionConfig[];
+  codeOverrides?: BuilderCodeOverrides;
   contacts: {
     ownerName: string;
     phonePrimary: string;
@@ -203,6 +254,42 @@ export interface SiteContent {
     addressLabel: TrilingualText;
   };
   faqs: FaqItem[];
+}
+
+export interface StorePageRecord {
+  id: string;
+  slug: string;
+  title_uz: string;
+  title_ru: string;
+  title_en: string;
+  meta_description: string;
+  sections: HomeSectionConfig[];
+  draft_sections: HomeSectionConfig[] | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StoreMediaRecord {
+  id: string;
+  name: string;
+  folder: string;
+  storage_path: string;
+  url: string;
+  mime_type: string;
+  size_bytes: number;
+  alt_text: string;
+  uploaded_by_email: string | null;
+  created_at: string;
+}
+
+export interface SectionTemplateRecord {
+  id: string;
+  name: string;
+  section_type: HomeSectionId;
+  config: HomeSectionConfig;
+  created_by_email: string | null;
+  created_at: string;
 }
 
 export interface StoreSettings {

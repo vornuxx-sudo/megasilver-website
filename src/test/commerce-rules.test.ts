@@ -10,7 +10,9 @@ import {
   BUILTIN_THEME_PRESETS,
   mergePaymentDetails,
   mergeSiteContent,
+  normalizeSections,
 } from "@/lib/cms-defaults";
+import { validateCustomCss } from "@/lib/theme-engine";
 
 describe("Mega Silver Uzbekistan commerce rules", () => {
   it("formats UZS prices consistently in Uzbek and Russian", () => {
@@ -46,5 +48,17 @@ describe("Mega Silver Uzbekistan commerce rules", () => {
     expect(cms.theme.gold).toBe("#D4AF37");
     expect(cms.theme.headingFont).toBe("Cormorant Garamond");
     expect(cms.sections.length).toBe(10);
+  });
+
+  it("validates custom Store Builder CSS and preserves added/removed sections", () => {
+    expect(validateCustomCss(".hero { color: gold; }").valid).toBe(true);
+    expect(validateCustomCss("<script>alert(1)</script>").valid).toBe(false);
+    expect(validateCustomCss(".broken { color: red;").valid).toBe(false);
+    const custom = normalizeSections([
+      { instanceId: "a1", id: "hero", visible: true },
+      { instanceId: "a2", id: "custom_banner", visible: true },
+    ]);
+    expect(custom).toHaveLength(2);
+    expect(custom[1]?.id).toBe("custom_banner");
   });
 });

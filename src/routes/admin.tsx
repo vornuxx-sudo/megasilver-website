@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Code2,
   FileText,
+  Layers,
   LogOut,
   Package,
   Palette,
@@ -38,6 +39,18 @@ import {
   updateOrderStatus,
   updateStoreSettings,
 } from "@/lib/admin.functions";
+import {
+  deleteSectionTemplate,
+  deleteStoreMedia,
+  deleteStorePage,
+  getStoreBuilderAssets,
+  saveSectionTemplate,
+  saveStorePage,
+  saveValidatedCodeChanges,
+  toggleStorePagePublish,
+  updateStoreMedia,
+  uploadStoreMedia,
+} from "@/lib/builder.functions";
 import { trackLoginRateLimit } from "@/lib/store.functions";
 import type {
   ActivityLogRecord,
@@ -48,10 +61,13 @@ import type {
   Product,
   PromotionRecord,
   SavedThemePreset,
+  SectionTemplateRecord,
   SiteContent,
   SiteVersionRecord,
   StaffPermissions,
   StaffRoleLevel,
+  StoreMediaRecord,
+  StorePageRecord,
   StoreSettings,
 } from "@/lib/types";
 import { formatUZS, resolveProductImageUrl } from "@/lib/format";
@@ -61,6 +77,7 @@ import { AdminContentEditor } from "@/components/admin/AdminContentEditor";
 import { AdminOrdersPanel } from "@/components/admin/AdminOrdersPanel";
 import { AdminAccessAndLogs } from "@/components/admin/AdminAccessAndLogs";
 import { AdminSettingsPanel } from "@/components/admin/AdminSettingsPanel";
+import { StoreBuilder } from "@/components/admin/builder/StoreBuilder";
 import { BUILTIN_THEME_PRESETS, DEFAULT_SITE_CONTENT } from "@/lib/cms-defaults";
 
 export const Route = createFileRoute("/admin")({
@@ -79,6 +96,7 @@ export const Route = createFileRoute("/admin")({
 
 type AdminTab =
   | "overview"
+  | "builder"
   | "design"
   | "content"
   | "products"
@@ -108,6 +126,16 @@ function AdminPage() {
   const updateSettingsFn = useServerFn(updateStoreSettings);
   const grantStaffFn = useServerFn(grantOrUpdateStaffMember);
   const revokeStaffFn = useServerFn(revokeStaffMember);
+  const loadBuilderAssetsFn = useServerFn(getStoreBuilderAssets);
+  const savePageFn = useServerFn(saveStorePage);
+  const togglePagePubFn = useServerFn(toggleStorePagePublish);
+  const deletePageFn = useServerFn(deleteStorePage);
+  const uploadMediaFn = useServerFn(uploadStoreMedia);
+  const updateMediaFn = useServerFn(updateStoreMedia);
+  const deleteMediaFn = useServerFn(deleteStoreMedia);
+  const saveTemplateFn = useServerFn(saveSectionTemplate);
+  const deleteTemplateFn = useServerFn(deleteSectionTemplate);
+  const saveCodeFn = useServerFn(saveValidatedCodeChanges);
   const rateLimitFn = useServerFn(trackLoginRateLimit);
 
   const [authState, setAuthState] = useState<"loading" | "signed_out" | "forbidden" | "admin">("loading");
@@ -131,6 +159,9 @@ function AdminPage() {
   const [versions, setVersions] = useState<SiteVersionRecord[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLogRecord[]>([]);
   const [staffMembers, setStaffMembers] = useState<AdminMemberRecord[]>([]);
+  const [storePages, setStorePages] = useState<StorePageRecord[]>([]);
+  const [storeMedia, setStoreMedia] = useState<StoreMediaRecord[]>([]);
+  const [sectionTemplates, setSectionTemplates] = useState<SectionTemplateRecord[]>([]);
   const [cmsBusy, setCmsBusy] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
 
@@ -160,7 +191,22 @@ function AdminPage() {
       setHasServerDraft(Boolean(data.settings.draft_site_content));
       setSavedThemes(data.settings.saved_themes ?? BUILTIN_THEME_PRESETS);
     }
-  }, [loadDashboardFn]);
+    if (
+      data.staff.roleLevel === "owner" ||
+      data.staff.permissions.design ||
+      data.staff.permissions.content ||
+      data.staff.permissions.developer_tools
+    ) {
+      try {
+        const assets = await loadBuilderAssetsFn();
+        setStorePages(assets.pages);
+        setStoreMedia(assets.media);
+        setSectionTemplates(assets.templates);
+      } catch {
+        // Staff without builder asset permissions simply skip loading builder assets
+      }
+    }
+  }, [loadDashboardFn, loadBuilderAssetsFn]);
 
   const verifySession = useCallback(async () => {
     const { data } = await supabase.auth.getUser();
@@ -325,6 +371,7 @@ function AdminPage() {
 
   const tabs: ReadonlyArray<[AdminTab, string, typeof Package, boolean]> = [
     ["overview", "Overview", ShoppingCart, true],
+    ["builder", "Store Builder", Layers, can("design") || can("content") || can("developer_tools")],
     ["design", "Design Studio", Palette, can("design")],
     ["content", "Content & Sections", FileText, can("content")],
     ["products", `Products (${products.length})`, Package, can("products")],
@@ -403,6 +450,122 @@ function AdminPage() {
               </div>
             ))}
           </div>
+        )}
+
+        {/* STORE BUILDER */}
+        {tab === "builder" && (
+          <StoreBuilder
+            draft={draftContent}
+            hasServerDraft={hasServerDraft}
+            publishedVersion={settings?.published_version ?? 1}
+            savedThemes={savedThemes}
+            onChangeThemes={setSavedThemes}
+            versions={versions}
+            categories={categories}
+            pages={storePages}
+            media={storeMedia}
+            templates={sectionTemplates}
+            canCode={isOwner || can("developer_tools")}
+            busy={cmsBusy}
+            onChangeDraft={setDraftContent}
+            onSaveDraft={async (content, themes) => {
+              setCmsBusy(true);
+              try {
+                await saveDraftFn({ data: { draft: content, savedThemes: themes } });
+                toast.success("Draft saved");
+                await refreshDashboard();
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onDiscardDraft={async () => {
+              setCmsBusy(true);
+              try {
+                await discardDraftFn();
+                toast.success("Draft discarded");
+                await refreshDashboard();
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onPublish={async (content, themes, label) => {
+              setCmsBusy(true);
+              try {
+                await publishSiteFn({ data: { content, savedThemes: themes, label } });
+                toast.success("Storefront published live!");
+                await refreshDashboard();
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onRestoreVersion={async (versionId) => {
+              setCmsBusy(true);
+              try {
+                await restoreVersionFn({ data: { versionId } });
+                toast.success("Previous version restored!");
+                await refreshDashboard();
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onSaveCodeDraft={async (content) => {
+              setCmsBusy(true);
+              try {
+                await saveCodeFn({ data: { siteContent: content, publish: false } });
+                toast.success("Validated code draft saved");
+                await refreshDashboard();
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Code validation failed");
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onPublishCode={async (content, label) => {
+              setCmsBusy(true);
+              try {
+                await saveCodeFn({ data: { siteContent: content, publish: true, label } });
+                toast.success("Validated code published live!");
+                await refreshDashboard();
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Code publish failed");
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onSavePage={async (payload) => {
+              await savePageFn({ data: payload });
+              await refreshDashboard();
+            }}
+            onTogglePagePublish={async (id, publish) => {
+              await togglePagePubFn({ data: { id, publish } });
+              await refreshDashboard();
+            }}
+            onDeletePage={async (id) => {
+              await deletePageFn({ data: { id } });
+              await refreshDashboard();
+            }}
+            onUploadMedia={async (payload) => {
+              const created = await uploadMediaFn({ data: payload });
+              await refreshDashboard();
+              return created;
+            }}
+            onUpdateMedia={async (payload) => {
+              await updateMediaFn({ data: payload });
+              await refreshDashboard();
+            }}
+            onDeleteMedia={async (id) => {
+              await deleteMediaFn({ data: { id } });
+              await refreshDashboard();
+            }}
+            onSaveTemplate={async (name, section) => {
+              await saveTemplateFn({ data: { name, section_type: section.id, config: section } });
+              await refreshDashboard();
+            }}
+            onDeleteTemplate={async (id) => {
+              await deleteTemplateFn({ data: { id } });
+              await refreshDashboard();
+            }}
+          />
         )}
 
         {/* PRODUCTS */}

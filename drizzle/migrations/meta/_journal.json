@@ -36,6 +36,13 @@
       "when": 1795803939280,
       "tag": "0004_payment_receipts_rls_and_click_code",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795805678374,
+      "tag": "0005_add_store_builder_tables",
+      "breakpoints": true
     }
   ]
 }

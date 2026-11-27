@@ -305,13 +305,13 @@ export function AdminDesignStudio({
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <input
                       type="color"
-                      value={draft.theme[key]}
+                      value={String(draft.theme[key] ?? "#0A0A0C")}
                       onChange={(e) => setThemeField(key, e.target.value as never)}
                       className="h-7 w-9 cursor-pointer border border-border bg-transparent"
                     />
                     <input
                       type="text"
-                      value={draft.theme[key]}
+                      value={String(draft.theme[key] ?? "")}
                       onChange={(e) => setThemeField(key, e.target.value as never)}
                       className="w-full border border-border bg-card px-2 py-1 font-mono text-[11px]"
                     />

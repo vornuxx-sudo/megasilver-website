@@ -10,11 +10,16 @@ const SECTION_LABELS: Record<HomeSectionId, string> = {
   new_arrivals: "New Arrivals",
   editorial: "Editorial / Brand Story",
   best_sellers: "Best Sellers",
+  product_grid: "Custom Product Grid",
+  brand_story: "Brand Story & Craft",
   why_choose: "Why Choose Mega Silver",
   authenticity_care: "925 Authenticity, Care & Exchange",
+  testimonials: "Client Notes & Highlights",
   instagram: "Instagram Gallery",
+  newsletter: "Boutique Updates & VIP",
   faq: "Frequently Asked Questions",
   location_contact: "Samarkand Boutique, Yandex & Contacts",
+  custom_banner: "Promotional Banner",
 };
 
 export function AdminContentEditor({

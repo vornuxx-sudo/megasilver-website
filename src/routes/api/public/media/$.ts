@@ -45,10 +45,16 @@ export const Route = createFileRoute("/api/public/media/$")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        // Only serve storage objects that are explicitly published in product_images or store_settings
-        const [productImageRes, settingsRes] = await Promise.all([
+        // Serve storage objects explicitly published in product_images, store_media, store_settings, or published store_pages
+        const [productImageRes, mediaRes, settingsRes] = await Promise.all([
           supabaseAdmin
             .from("product_images")
+            .select("id")
+            .eq("storage_path", storagePath)
+            .limit(1)
+            .maybeSingle(),
+          supabaseAdmin
+            .from("store_media")
             .select("id")
             .eq("storage_path", storagePath)
             .limit(1)
@@ -61,8 +67,9 @@ export const Route = createFileRoute("/api/public/media/$")({
         ]);
 
         const isPublishedProductImage = Boolean(productImageRes.data?.id);
+        const isLibraryMedia = Boolean(mediaRes.data?.id);
         const publishedSitePaths = extractMediaPathsFromSiteContent(settingsRes.data?.site_content);
-        if (!isPublishedProductImage && !publishedSitePaths.has(storagePath)) {
+        if (!isPublishedProductImage && !isLibraryMedia && !publishedSitePaths.has(storagePath)) {
           return new Response("Not found", { status: 404 });
         }
 

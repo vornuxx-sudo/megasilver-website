@@ -1,20 +1,38 @@
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Instagram, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { getStorefrontData } from "@/lib/store.functions";
+import type { SiteContent } from "@/lib/types";
 
 export function Footer() {
   const { lang } = useStore();
   const copy = t(lang);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [previewCms, setPreviewCms] = useState<SiteContent | null>(null);
   const { data: storeData } = useQuery({
     queryKey: ["storefront"],
     queryFn: () => getStorefrontData(),
     staleTime: 30_000,
   });
-  const cms = storeData?.settings?.site_content;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const payload = ev.data as { type?: string; content?: SiteContent } | null;
+      if (payload?.type === "MEGA_SILVER_PREVIEW" && payload.content) {
+        setPreviewCms(payload.content);
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
+
+  const cms = previewCms ?? storeData?.settings?.site_content;
+  const ftr = cms?.codeOverrides?.footerConfig;
   const phonePrimary = cms?.contacts.phonePrimary || "+998 97 612 77 72";
   const phoneSecondary = cms?.contacts.phoneSecondary || "+998 90 464 77 72";
   const instagramUrl = cms?.contacts.instagramUrl || "https://www.instagram.com/mega_silver_uz/";
@@ -24,7 +42,13 @@ export function Footer() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <footer className="section-obsidian border-t border-ivory/10 pb-24 pt-16 md:pb-12">
+    <footer
+      className="section-obsidian border-t border-ivory/10 pb-24 pt-16 md:pb-12"
+      style={{
+        backgroundColor: ftr?.bgColor || undefined,
+        color: ftr?.textColor || undefined,
+      }}
+    >
       <div className="store-container px-4 sm:px-6">
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -130,7 +154,10 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Mega Silver | SEREBRO 925. {copy.footer.rights}</p>
+          <p>
+            {ftr?.copyrightText ||
+              `© ${new Date().getFullYear()} Mega Silver | SEREBRO 925. ${copy.footer.rights}`}
+          </p>
           <p className="tracking-[0.15em] uppercase">Samarkand · Uzbekistan</p>
         </div>
       </div>

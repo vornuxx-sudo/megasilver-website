@@ -16,6 +16,7 @@ import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ApiPublicReceiptRouteImport } from './routes/api/public/receipt'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
@@ -55,6 +56,11 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
+  '/p/$slug': typeof PSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
+  '/p/$slug': typeof PSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
+  '/p/$slug': typeof PSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/reset-password'
     | '/wishlist'
+    | '/p/$slug'
     | '/product/$slug'
     | '/api/public/receipt'
     | '/api/public/media/$'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/reset-password'
     | '/wishlist'
+    | '/p/$slug'
     | '/product/$slug'
     | '/api/public/receipt'
     | '/api/public/media/$'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/reset-password'
     | '/wishlist'
+    | '/p/$slug'
     | '/product/$slug'
     | '/api/public/receipt'
     | '/api/public/media/$'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WishlistRoute: typeof WishlistRoute
+  PSlugRoute: typeof PSlugRoute
   ProductSlugRoute: typeof ProductSlugRoute
   ApiPublicReceiptRoute: typeof ApiPublicReceiptRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$slug': {
       id: '/product/$slug'
       path: '/product/$slug'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WishlistRoute: WishlistRoute,
+  PSlugRoute: PSlugRoute,
   ProductSlugRoute: ProductSlugRoute,
   ApiPublicReceiptRoute: ApiPublicReceiptRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,

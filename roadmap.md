@@ -6,3 +6,11 @@
 - [x] Storefront integration: live CSS theme engine (colors, fonts, sizes, weights, radius, shadows, spacing, container width), section show/hide/reorder, editable nav/footer/content, Click payment deep-link + transfer code copy + receipt upload in `/checkout`, and customer `/account` sign-in/sign-up + order history in `Header`.
 - [x] Owner Control Center UI (`/admin`): Overview, Visual Design Studio (all global tokens + Dark/Light/Custom themes + live Desktop/Mobile iframe preview + Save Draft / Preview / Publish / Discard / Version History), Content & Sections CMS, Products, Orders & Customers (search/filter/receipt inspect/approve/reject/ETA/fee/history), Store Settings, Staff & Permissions (Owner-only with reauthentication), Activity Logs, Developer Tools.
 - [x] Tests, build verification, live browser verification (auth, owner control center, design studio live preview, draft/discard, Click settings, unauthorized customer access block), and cleanup.
+- [x] Fix secondary phone number (`+998 90 464 77 72`) and wire footer links to store settings.
+- [x] Shopify-style Store Builder in `/admin` (Visual Editor, Theme Customizer, Page Builder + `/p/$slug`, Media Library, Validated Code Editor, Mobile Builder, Version History).
+- [x] Checkout & Order Security fixes:
+  - [x] Require signed-in customer account to submit checkout orders (UI + server enforcement)
+  - [x] Change checkout flow from "Order Confirmed" to "Order Request — Pending Payment & Size Verification" (only confirmed after owner reviews receipt & size availability)
+  - [x] Surface Click transfer code (`50510053331244194954`) + "Open Click App" button directly in checkout and require receipt upload for Click/Payme verification
+  - [x] Fix Telegram manager handle to `@BEKZOD_DJUMAYEV` (`https://t.me/BEKZOD_DJUMAYEV`) across DB & code
+  - [x] Tighten checkout name & address validation

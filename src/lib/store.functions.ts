@@ -53,7 +53,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   phone: "+998 97 612 77 72",
   instagram_handle: "@mega_silver_uz",
   instagram_url: "https://instagram.com/mega_silver_uz",
-  telegram_contact: "mega_silver_uz",
+  telegram_contact: "@BEKZOD_DJUMAYEV",
   city: "Samarkand, Uzbekistan",
   delivery_fees: {
     samarkand_courier: null,
@@ -366,10 +366,16 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (!isValidUzbekPhone(data.customerPhone)) {
       throw new Error("Invalid Uzbek phone number (+998 format required)");
     }
+    if (data.customerName.trim().length < 4 || !/[a-zA-Zа-яА-ЯёЁ\u0400-\u04FF]{2,}/.test(data.customerName)) {
+      throw new Error("Iltimos, haqiqiy ism va familiyangizni kiriting / Please enter your real full name.");
+    }
+    if (data.deliveryMethod !== "samarkand_pickup" && data.deliveryAddress.trim().length < 8) {
+      throw new Error("Iltimos, to'liq yetkazib berish manzilini kiriting (kamida 8 belgi) / Please enter a full delivery address.");
+    }
     const normalizedPhone = normalizeUzbekPhone(data.customerPhone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Derive customer account user_id strictly from verified Authorization bearer token when present
+    // Require a verified signed-in customer account to place orders
     let verifiedUserId: string | null = null;
     const authHeader = getRequestHeader("authorization");
     if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -382,6 +388,9 @@ export const placeOrder = createServerFn({ method: "POST" })
         }
         verifiedUserId = userData.user.id;
       }
+    }
+    if (!verifiedUserId) {
+      throw new Error("Buyurtma berish uchun avval hisobingizga kiring / Please sign in to your account before placing an order.");
     }
 
     // 1. Idempotency check to prevent duplicate submissions
@@ -443,6 +452,16 @@ export const placeOrder = createServerFn({ method: "POST" })
         throw new Error(
           `Omborda yetarli soni yo'q: ${prod.name_uz} (mavjud: ${prod.stock_quantity})`
         );
+      }
+    }
+    for (const item of data.items) {
+      const prod = productMap.get(item.productId)!;
+      if (Array.isArray(prod.available_sizes) && prod.available_sizes.length > 0) {
+        if (!item.size || !prod.available_sizes.includes(item.size)) {
+          throw new Error(
+            `Tanlangan o'lcham mavjud emas: ${prod.name_uz} (${prod.available_sizes.join(", ")})`
+          );
+        }
       }
     }
 
@@ -571,7 +590,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         delivery_fee_uzs: deliveryFeeUzs,
         instructions: data.instructions || null,
         payment_method: data.paymentMethod,
-        payment_status: "pending_confirmation",
+        payment_status: data.paymentMethod === "naqd" ? "pending_manager_review" : "awaiting_receipt",
         promo_code: appliedPromoCode,
         subtotal_uzs: subtotalUzs,
         discount_uzs: discountUzs,

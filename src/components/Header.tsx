@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkAdminAccess } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { getStorefrontData } from "@/lib/store.functions";
+import type { SiteContent } from "@/lib/types";
 
 export function Header() {
   const { lang, setLang, cartCount, wishlist, setCartOpen, telegram } = useStore();
@@ -16,12 +17,26 @@ export function Header() {
   const checkAccessFn = useServerFn(checkAdminAccess);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isStaff, setIsStaff] = useState(false);
+  const [previewCms, setPreviewCms] = useState<SiteContent | null>(null);
 
   const { data: storeData } = useQuery({
     queryKey: ["storefront"],
     queryFn: () => getStorefrontData(),
     staleTime: 30_000,
   });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const payload = ev.data as { type?: string; content?: SiteContent } | null;
+      if (payload?.type === "MEGA_SILVER_PREVIEW" && payload.content) {
+        setPreviewCms(payload.content);
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +68,8 @@ export function Header() {
     };
   }, [checkAccessFn]);
 
-  const cms = storeData?.settings?.site_content;
+  const cms = previewCms ?? storeData?.settings?.site_content;
+  const hdr = cms?.codeOverrides?.headerConfig;
   const brandName = (storeData?.settings?.brand_name?.split("|")[0]?.trim() || "MEGA SILVER").toUpperCase();
   const announcement = cms?.captions?.announcement?.[lang] || copy.announcement;
   const navHome = cms?.captions?.navHome?.[lang] || copy.nav.home;
@@ -64,7 +80,8 @@ export function Header() {
 
   return (
     <>
-      <div className="section-obsidian border-b border-ivory/10 px-4 py-2 text-center text-[11px] tracking-[0.18em] uppercase text-silver">
+      {hdr?.showAnnouncement !== false && (
+        <div className="section-obsidian border-b border-ivory/10 px-4 py-2 text-center text-[11px] tracking-[0.18em] uppercase text-silver">
         <div className="store-container flex items-center justify-between gap-2">
           <span className="hidden lg:inline text-gold">
             {cms?.contacts.phonePrimary || "+998 97 612 77 72"} · {cms?.contacts.phoneSecondary || "+998 90 464 77 72"}
@@ -75,16 +92,34 @@ export function Header() {
           </span>
         </div>
       </div>
+      )}
 
-      <header className="sticky top-0 z-40 border-b border-border bg-ivory/95 backdrop-blur-md">
+      <header
+        className={`${hdr?.sticky === false ? "relative" : "sticky top-0"} z-40 border-b border-border bg-ivory/95 backdrop-blur-md`}
+        style={{
+          backgroundColor: hdr?.bgColor || undefined,
+          color: hdr?.textColor || undefined,
+        }}
+      >
         <div className="store-container flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
           <Link to="/" className="flex flex-col leading-none group">
-            <span className="font-editorial text-xl uppercase tracking-[0.16em] text-foreground sm:text-2xl">
-              {brandName}
-            </span>
-            <span className="mt-0.5 text-[10px] tracking-[0.28em] text-gold uppercase">
-              SEREBRO 925
-            </span>
+            {hdr?.logoUrl ? (
+              <img
+                src={hdr.logoUrl}
+                alt={brandName}
+                style={{ height: `${hdr.logoHeightPx || 32}px` }}
+                className="w-auto object-contain"
+              />
+            ) : (
+              <>
+                <span className="font-editorial text-xl uppercase tracking-[0.16em] text-foreground sm:text-2xl">
+                  {brandName}
+                </span>
+                <span className="mt-0.5 text-[10px] tracking-[0.28em] text-gold uppercase">
+                  SEREBRO 925
+                </span>
+              </>
+            )}
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
