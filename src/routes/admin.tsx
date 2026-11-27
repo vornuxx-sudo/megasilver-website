@@ -51,7 +51,6 @@ import {
   updateStoreMedia,
   uploadStoreMedia,
 } from "@/lib/builder.functions";
-import { trackLoginRateLimit } from "@/lib/store.functions";
 import type {
   ActivityLogRecord,
   AdminMemberRecord,
@@ -136,7 +135,6 @@ function AdminPage() {
   const saveTemplateFn = useServerFn(saveSectionTemplate);
   const deleteTemplateFn = useServerFn(deleteSectionTemplate);
   const saveCodeFn = useServerFn(saveValidatedCodeChanges);
-  const rateLimitFn = useServerFn(trackLoginRateLimit);
 
   const [authState, setAuthState] = useState<"loading" | "signed_out" | "forbidden" | "admin">("loading");
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -241,18 +239,11 @@ function AdminPage() {
     const cleanEmail = email.trim().toLowerCase();
     setSigningIn(true);
     try {
-      const check = await rateLimitFn({ data: { email: cleanEmail, outcome: "check" } });
-      if (!check.allowed) {
-        toast.error(`Too many failed attempts. Try again in ${Math.ceil(check.retryAfterSeconds / 60)} min.`);
-        return;
-      }
       const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) {
-        await rateLimitFn({ data: { email: cleanEmail, outcome: "fail" } });
         toast.error(error.message);
         return;
       }
-      await rateLimitFn({ data: { email: cleanEmail, outcome: "success" } });
       await verifySession();
     } finally {
       setSigningIn(false);
@@ -668,7 +659,7 @@ function AdminPage() {
             }}
             onViewReceipt={async (orderId) => {
               const res = await getReceiptUrlFn({ data: { orderId } });
-              return res.url;
+              return res;
             }}
           />
         )}

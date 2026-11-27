@@ -265,6 +265,7 @@ const promoValidationSchema = z.object({
 });
 
 export const validatePromoCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: z.infer<typeof promoValidationSchema>) =>
     promoValidationSchema.parse(input)
   )
@@ -391,6 +392,22 @@ export const placeOrder = createServerFn({ method: "POST" })
     }
     if (!verifiedUserId) {
       throw new Error("Buyurtma berish uchun avval hisobingizga kiring / Please sign in to your account before placing an order.");
+    }
+
+    // Separation of duties: delegated staff who can modify product prices or delivery fees
+    // cannot place self-checkout orders on their staff account.
+    const { data: staffMember } = await supabaseAdmin
+      .from("admin_members")
+      .select("role_level, permissions")
+      .eq("user_id", verifiedUserId)
+      .maybeSingle();
+    if (staffMember && staffMember.role_level !== "owner") {
+      const perms = (staffMember.permissions ?? {}) as Record<string, unknown>;
+      if (perms["products"] === true || perms["settings"] === true) {
+        throw new Error(
+          "Staff accounts with product pricing or settings access cannot place self-checkout orders."
+        );
+      }
     }
 
     // 1. Idempotency check to prevent duplicate submissions
@@ -744,54 +761,4 @@ export const getMyOrders = createServerFn({ method: "GET" })
       created_at: o.created_at,
       items: byOrder.get(o.id) ?? [],
     }));
-  });
-
-const rateLimitSchema = z.object({
-  email: z.string().trim().email().max(160),
-  outcome: z.enum(["check", "fail", "success"]),
-});
-
-export const trackLoginRateLimit = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof rateLimitSchema>) => rateLimitSchema.parse(input))
-  .handler(async ({ data }): Promise<{ allowed: boolean; retryAfterSeconds: number }> => {
-    const identifier = `login:${data.email.toLowerCase()}`;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const now = Date.now();
-
-    const { data: row } = await supabaseAdmin
-      .from("auth_rate_limits")
-      .select("*")
-      .eq("identifier", identifier)
-      .maybeSingle();
-
-    if (data.outcome === "success") {
-      if (row) {
-        await supabaseAdmin.from("auth_rate_limits").delete().eq("identifier", identifier);
-      }
-      return { allowed: true, retryAfterSeconds: 0 };
-    }
-
-    if (row?.locked_until) {
-      const lockMs = new Date(row.locked_until).getTime();
-      if (lockMs > now) {
-        return { allowed: false, retryAfterSeconds: Math.ceil((lockMs - now) / 1000) };
-      }
-    }
-
-    if (data.outcome === "check") {
-      return { allowed: true, retryAfterSeconds: 0 };
-    }
-
-    const nextAttempts = (row?.attempts ?? 0) + 1;
-    const shouldLock = nextAttempts >= 5;
-    const lockedUntil = shouldLock ? new Date(now + 10 * 60 * 1000).toISOString() : null;
-
-    await supabaseAdmin.from("auth_rate_limits").upsert({
-      identifier,
-      attempts: shouldLock ? 0 : nextAttempts,
-      locked_until: lockedUntil,
-      updated_at: new Date().toISOString(),
-    });
-
-    return { allowed: !shouldLock, retryAfterSeconds: shouldLock ? 600 : 0 };
   });

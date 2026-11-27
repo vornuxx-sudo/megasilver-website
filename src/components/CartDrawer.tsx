@@ -8,6 +8,7 @@ import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { formatUZS } from "@/lib/format";
 import { validatePromoCode } from "@/lib/store.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export function CartDrawer() {
   const {
@@ -32,6 +33,17 @@ export function CartDrawer() {
 
   const handleApplyPromo = async () => {
     if (!promoInput.trim()) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
+      toast.error(
+        lang === "ru"
+          ? "Войдите в аккаунт, чтобы применить промокод"
+          : lang === "en"
+            ? "Sign in to your account to apply a promo code"
+            : "Promokod qo'llash uchun hisobingizga kiring"
+      );
+      return;
+    }
     setCheckingPromo(true);
     try {
       const res = await checkPromo({

@@ -1,13 +1,36 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createClient } from "@supabase/supabase-js";
 import { normalizeUzbekPhone } from "@/lib/format";
+import type { Database } from "@/integrations/supabase/types";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const MAX_BYTES = 10 * 1024 * 1024;
+const ALLOWED_UPLOAD_STATUSES = new Set(["pending_confirmation", "rejected"]);
 
 export const Route = createFileRoute("/api/public/receipt")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const authHeader = request.headers.get("authorization") ?? "";
+        if (!authHeader.startsWith("Bearer ")) {
+          return Response.json({ error: "Authentication required" }, { status: 401 });
+        }
+        const token = authHeader.slice(7).trim();
+        if (!token || token.split(".").length !== 3) {
+          return Response.json({ error: "Invalid session token" }, { status: 401 });
+        }
+
+        const authClient = createClient<Database>(
+          process.env["SUPABASE_URL"]!,
+          process.env["SUPABASE_PUBLISHABLE_KEY"]!,
+          { auth: { persistSession: false, autoRefreshToken: false } }
+        );
+        const { data: userData, error: authErr } = await authClient.auth.getUser(token);
+        if (authErr || !userData?.user) {
+          return Response.json({ error: "Invalid or expired session" }, { status: 401 });
+        }
+        const authenticatedUserId = userData.user.id;
+
         const form = await request.formData();
         const orderNumber = String(form.get("orderNumber") ?? "").trim();
         const customerPhone = String(form.get("customerPhone") ?? "").trim();
@@ -24,12 +47,18 @@ export const Route = createFileRoute("/api/public/receipt")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: order } = await supabaseAdmin
           .from("orders")
-          .select("id, order_number, customer_phone")
+          .select("id, order_number, customer_phone, user_id, payment_status")
           .eq("order_number", orderNumber)
           .maybeSingle();
 
-        if (!order || order.customer_phone !== normalized) {
+        if (!order || order.user_id !== authenticatedUserId || order.customer_phone !== normalized) {
           return Response.json({ error: "Order not found" }, { status: 404 });
+        }
+        if (!ALLOWED_UPLOAD_STATUSES.has(order.payment_status)) {
+          return Response.json(
+            { error: "Receipt cannot be modified for this order state" },
+            { status: 409 }
+          );
         }
 
         const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6);

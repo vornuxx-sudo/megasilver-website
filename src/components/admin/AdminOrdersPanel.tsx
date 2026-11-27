@@ -36,7 +36,7 @@ export function AdminOrdersPanel({
     decision: "approved" | "rejected";
     reason?: string;
   }) => Promise<void>;
-  onViewReceipt: (orderId: string) => Promise<string>;
+  onViewReceipt: (orderId: string) => Promise<{ dataBase64: string; mimeType: string }>;
 }) {
   const [view, setView] = useState<"orders" | "customers">("orders");
   const [query, setQuery] = useState("");
@@ -63,8 +63,15 @@ export function AdminOrdersPanel({
 
   const openReceipt = async (orderId: string) => {
     try {
-      const url = await onViewReceipt(orderId);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const { dataBase64, mimeType } = await onViewReceipt(orderId);
+      const binary = atob(dataBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+      window.open(blobUrl, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15_000);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not open receipt");
     }

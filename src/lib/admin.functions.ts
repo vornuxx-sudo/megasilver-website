@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -654,12 +655,21 @@ export const getOrderReceiptUrl = createServerFn({ method: "POST" })
       throw new Error("No payment receipt uploaded for this order.");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: signed, error } = await supabaseAdmin.storage
+    const { data: blob, error } = await supabaseAdmin.storage
       .from("payment-receipts")
-      .createSignedUrl(order.payment_receipt_path, 300);
-    if (error || !signed?.signedUrl) throw new Error("Could not generate receipt link");
+      .download(order.payment_receipt_path);
+    if (error || !blob) throw new Error("Could not load payment receipt");
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const dataBase64 = btoa(binary);
+    const mimeType = blob.type || "application/octet-stream";
+    setResponseHeader("Cache-Control", "no-store");
     await logAdminActivity(context.supabase, staff, "payment.receipt_viewed", "order", data.orderId);
-    return { url: signed.signedUrl };
+    return { dataBase64, mimeType };
   });
 
 const promoSchema = z.object({
@@ -834,6 +844,12 @@ export const restoreSiteVersion = createServerFn({ method: "POST" })
     return { ok: true, version: nextVersion };
   });
 
+const deliveryFeesSchema = z.object({
+  samarkand_courier: z.number().int().min(0).max(50_000_000).nullable(),
+  samarkand_pickup: z.number().int().min(0).max(50_000_000).nullable(),
+  regional_delivery: z.number().int().min(0).max(50_000_000).nullable(),
+});
+
 export const updateStoreSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { settings: StoreSettings; reauthPassword?: string }) => input)
@@ -845,6 +861,7 @@ export const updateStoreSettings = createServerFn({ method: "POST" })
     if (!s.brand_name.trim() || !s.phone.trim()) {
       throw new Error("Business name and primary phone are required.");
     }
+    const validatedDeliveryFees = deliveryFeesSchema.parse(s.delivery_fees);
 
     // Require reauthentication if payment details are being modified
     const { data: existingRow } = await context.supabase
@@ -869,7 +886,7 @@ export const updateStoreSettings = createServerFn({ method: "POST" })
         instagram_handle: s.instagram_handle.trim(),
         instagram_url: s.instagram_url.trim(),
         telegram_contact: s.telegram_contact.trim(),
-        delivery_fees: s.delivery_fees as unknown as Record<string, number | null>,
+        delivery_fees: validatedDeliveryFees as unknown as Record<string, number | null>,
         delivery_descriptions_uz: s.delivery_descriptions_uz as unknown as Record<string, string>,
         delivery_descriptions_ru: s.delivery_descriptions_ru as unknown as Record<string, string>,
         payment_options: s.payment_options as unknown as Record<string, boolean>,

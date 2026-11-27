@@ -6,7 +6,7 @@ import { LogOut, Package, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/storefront/StoreContext";
-import { getMyOrders, trackLoginRateLimit } from "@/lib/store.functions";
+import { getMyOrders } from "@/lib/store.functions";
 import { checkAdminAccess } from "@/lib/admin.functions";
 import type { OrderRecord, StaffRoleLevel } from "@/lib/types";
 import { formatUZS } from "@/lib/format";
@@ -31,7 +31,6 @@ function AccountPage() {
   const queryClient = useQueryClient();
   const checkAccessFn = useServerFn(checkAdminAccess);
   const myOrdersFn = useServerFn(getMyOrders);
-  const rateLimitFn = useServerFn(trackLoginRateLimit);
 
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -77,18 +76,11 @@ function AccountPage() {
     setBusy(true);
     try {
       if (mode === "signin") {
-        const check = await rateLimitFn({ data: { email: cleanEmail, outcome: "check" } });
-        if (!check.allowed) {
-          toast.error(`Too many login attempts. Try again in ${Math.ceil(check.retryAfterSeconds / 60)} min.`);
-          return;
-        }
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) {
-          await rateLimitFn({ data: { email: cleanEmail, outcome: "fail" } });
           toast.error(error.message);
           return;
         }
-        await rateLimitFn({ data: { email: cleanEmail, outcome: "success" } });
         const access = await checkAccessFn();
         if (access.isAdmin) {
           toast.success("Welcome back to Owner Control Center");

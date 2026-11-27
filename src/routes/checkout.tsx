@@ -131,11 +131,26 @@ function CheckoutPage() {
     if (!file || !confirmed) return;
     setReceiptUploading(true);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        throw new Error(
+          lang === "ru"
+            ? "Пожалуйста, войдите в аккаунт для загрузки чека"
+            : lang === "en"
+              ? "Please sign in to upload your payment receipt"
+              : "Chek yuklash uchun hisobingizga kiring"
+        );
+      }
       const fd = new FormData();
       fd.append("orderNumber", confirmed.orderNumber);
       fd.append("customerPhone", confirmed.customerPhone);
       fd.append("file", file);
-      const res = await fetch("/api/public/receipt", { method: "POST", body: fd });
+      const res = await fetch("/api/public/receipt", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: fd,
+      });
       const body = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) throw new Error(body.error || "Upload failed");
       setReceiptUploaded(true);
