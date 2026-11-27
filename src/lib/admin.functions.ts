@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 import type {
   Category,
   DeliveryDescriptions,
@@ -18,6 +19,7 @@ import type {
   PromotionRecord,
   StoreSettings,
 } from "./types";
+import { mergeSiteContent } from "./cms-defaults";
 
 async function assertAdmin(
   supabase: Parameters<Parameters<typeof createServerFn>[0] extends never ? never : never> extends never
@@ -101,6 +103,7 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
       slug: c.slug,
       name_uz: c.name_uz,
       name_ru: c.name_ru,
+      name_en: c.name_en,
       sort_order: c.sort_order,
     }));
 
@@ -111,8 +114,10 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
       category_id: p.category_id,
       name_uz: p.name_uz,
       name_ru: p.name_ru,
+      name_en: p.name_en,
       description_uz: p.description_uz,
       description_ru: p.description_ru,
+      description_en: p.description_en,
       price_uzs: Number(p.price_uzs),
       original_price_uzs: p.original_price_uzs !== null ? Number(p.original_price_uzs) : null,
       metal_type: p.metal_type as MetalType,
@@ -187,6 +192,7 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
           default_language: s.default_language as Language,
           exchange_policy_uz: s.exchange_policy_uz,
           exchange_policy_ru: s.exchange_policy_ru,
+          site_content: mergeSiteContent(s.site_content),
         }
       : null;
 
@@ -200,8 +206,10 @@ const saveProductSchema = z.object({
   category_id: z.string().uuid().nullable(),
   name_uz: z.string().trim().min(2).max(200),
   name_ru: z.string().trim().min(2).max(200),
+  name_en: z.string().trim().max(200).nullable().optional(),
   description_uz: z.string().max(2000),
   description_ru: z.string().max(2000),
+  description_en: z.string().max(2000).nullable().optional(),
   price_uzs: z.number().int().min(0),
   original_price_uzs: z.number().int().min(0).nullable(),
   metal_type: z.enum(["925_sterling_silver", "gold_tone_925_silver", "gold_plated_925_silver"]),
@@ -237,8 +245,10 @@ export const saveProduct = createServerFn({ method: "POST" })
       category_id: data.category_id,
       name_uz: data.name_uz,
       name_ru: data.name_ru,
+      name_en: data.name_en ?? null,
       description_uz: data.description_uz,
       description_ru: data.description_ru,
+      description_en: data.description_en ?? null,
       price_uzs: data.price_uzs,
       original_price_uzs: data.original_price_uzs,
       metal_type: data.metal_type,
@@ -387,6 +397,7 @@ export const updateStoreSettings = createServerFn({ method: "POST" })
         default_language: data.default_language,
         exchange_policy_uz: data.exchange_policy_uz,
         exchange_policy_ru: data.exchange_policy_ru,
+        site_content: data.site_content as unknown as Json,
         updated_at: new Date().toISOString(),
       })
       .eq("id", 1);

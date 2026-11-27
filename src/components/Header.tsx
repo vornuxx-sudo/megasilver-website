@@ -14,7 +14,7 @@ export function Header() {
     <>
       <div className="section-obsidian border-b border-ivory/10 px-4 py-2 text-center text-[11px] tracking-[0.18em] uppercase text-silver">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-2">
-          <span className="hidden sm:inline text-gold">+998 97 612 77 72</span>
+          <span className="hidden lg:inline text-gold">+998 97 612 77 72 · +998 94 464 77 72</span>
           <p className="mx-auto truncate">{copy.announcement}</p>
           <span className="hidden sm:inline text-silver">@mega_silver_uz</span>
         </div>
@@ -70,24 +70,18 @@ export function Header() {
               aria-label="Language"
               className="flex items-center border border-border bg-card p-0.5 text-[11px] font-medium"
             >
-              <button
-                type="button"
-                onClick={() => setLang("uz")}
-                className={`px-2 py-1 tracking-wider transition-colors ${
-                  lang === "uz" ? "bg-obsidian text-ivory" : "text-muted-foreground hover:text-obsidian"
-                }`}
-              >
-                UZ
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang("ru")}
-                className={`px-2 py-1 tracking-wider transition-colors ${
-                  lang === "ru" ? "bg-obsidian text-ivory" : "text-muted-foreground hover:text-obsidian"
-                }`}
-              >
-                RU
-              </button>
+              {(["uz", "ru", "en"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  className={`px-2 py-1 uppercase tracking-wider transition-colors ${
+                    lang === code ? "bg-obsidian text-ivory" : "text-muted-foreground hover:text-obsidian"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
             </div>
 
             <Link

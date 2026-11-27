@@ -1,7 +1,26 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Instagram, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Car,
+  ExternalLink,
+  Instagram,
+  MapPin,
+  MessageCircle,
+  Phone,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Youtube,
+} from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { getStorefrontData } from "@/lib/store.functions";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
@@ -10,6 +29,7 @@ import { SplitText } from "@/components/motion/SplitText";
 import { ShinyText } from "@/components/motion/ShinyText";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { buildTelegramOrderLink } from "@/lib/format";
+import { getLocalizedCategoryName, getLocalizedProductName } from "@/lib/cms-defaults";
 import heroImage from "@/assets/hero-jewelry.jpg";
 import editorialSilver from "@/assets/editorial-silver.jpg";
 
@@ -47,6 +67,21 @@ function HomePage() {
   const { lang } = useStore();
   const copy = t(lang);
   const sectionsRef = useRef<HTMLDivElement>(null);
+  const cms = data.settings.site_content;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (cms.theme.obsidian) root.style.setProperty("--obsidian", cms.theme.obsidian);
+    if (cms.theme.charcoal) root.style.setProperty("--charcoal", cms.theme.charcoal);
+    if (cms.theme.ivory) {
+      root.style.setProperty("--ivory", cms.theme.ivory);
+      root.style.setProperty("--background", cms.theme.ivory);
+    }
+    if (cms.theme.gold) {
+      root.style.setProperty("--gold", cms.theme.gold);
+      root.style.setProperty("--accent", cms.theme.gold);
+    }
+  }, [cms.theme]);
 
   const newArrivals = data.products.filter((p) => p.is_new_arrival && p.is_available).slice(0, 4);
   const bestSellers = data.products.filter((p) => p.is_bestseller && p.is_available).slice(0, 4);
@@ -86,14 +121,20 @@ function HomePage() {
   }, []);
 
   const exchangePolicy =
-    lang === "ru" ? data.settings.exchange_policy_ru : data.settings.exchange_policy_uz;
+    lang === "ru"
+      ? data.settings.exchange_policy_ru
+      : lang === "en"
+        ? "Sell or trade in your existing 925 sterling silver at current world market prices toward any new piece in our collection."
+        : data.settings.exchange_policy_uz;
+  const activeHeroImg = cms.images.heroUrl || heroImage;
+  const activeEditorialImg = cms.images.editorialUrl || editorialSilver;
 
   return (
     <div ref={sectionsRef}>
       {/* 1. Cinematic Obsidian Hero */}
       <section className="section-obsidian relative flex min-h-[84vh] items-end overflow-hidden sm:items-center">
         <img
-          src={heroImage}
+          src={activeHeroImg}
           alt="Mega Silver 925 sterling silver jewelry collection"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
         />
@@ -102,20 +143,20 @@ function HomePage() {
         <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 lg:py-24">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-[0.28em] uppercase">
-              <ShinyText>{copy.hero.eyebrow}</ShinyText>
+              <ShinyText>{cms.captions.heroEyebrow[lang]}</ShinyText>
             </p>
             <h1 className="mt-5 font-editorial text-5xl font-normal leading-[1.04] tracking-tight text-ivory sm:text-6xl lg:text-7xl">
-              <SplitText text={copy.hero.headline} />
+              <SplitText text={cms.captions.heroHeadline[lang]} />
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-silver/90 sm:text-lg">
-              {copy.hero.subheadline}
+              {cms.captions.heroSubheadline[lang]}
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 to="/catalog"
                 className="inline-flex items-center gap-3 bg-gold px-7 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-obsidian transition-opacity hover:opacity-90"
               >
-                {copy.hero.cta}
+                {cms.captions.heroCta[lang]}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -156,7 +197,7 @@ function HomePage() {
               >
                 <span className="text-[10px] tracking-[0.22em] uppercase text-gold">925</span>
                 <span className="mt-8 font-editorial text-xl leading-tight">
-                  {lang === "ru" ? cat.name_ru : cat.name_uz}
+                  {getLocalizedCategoryName(cat, lang)}
                 </span>
               </Link>
             ))}
@@ -194,7 +235,7 @@ function HomePage() {
         <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
           <div className="overflow-hidden border border-ivory/10">
             <img
-              src={editorialSilver}
+              src={activeEditorialImg}
               alt="925 sterling silver jewelry on travertine stone"
               loading="lazy"
               className="aspect-[4/3] w-full object-cover"
@@ -205,10 +246,10 @@ function HomePage() {
               {copy.sections.editorialEyebrow}
             </p>
             <h2 className="mt-4 font-editorial text-4xl font-normal leading-tight text-ivory sm:text-5xl">
-              {copy.sections.editorialTitle}
+              {cms.captions.editorialTitle[lang]}
             </h2>
             <p className="mt-6 text-base leading-relaxed text-silver/85">
-              {copy.sections.editorialBody}
+              {cms.captions.editorialBody[lang]}
             </p>
             <Link
               to="/catalog"
@@ -331,7 +372,7 @@ function HomePage() {
               </p>
             </div>
             <a
-              href={data.settings.instagram_url}
+              href={cms.contacts.instagramUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 border border-obsidian px-5 py-2.5 text-xs font-medium tracking-[0.16em] uppercase text-obsidian transition-colors hover:bg-obsidian hover:text-ivory"
@@ -347,20 +388,169 @@ function HomePage() {
               return (
                 <a
                   key={p.id}
-                  href={data.settings.instagram_url}
+                  href={cms.contacts.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="group relative aspect-square overflow-hidden bg-secondary"
                 >
                   <img
                     src={img}
-                    alt={lang === "ru" ? p.name_ru : p.name_uz}
+                    alt={getLocalizedProductName(p, lang)}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </a>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Frequently Asked Questions (Obsidian) */}
+      <section data-reveal className="section-obsidian py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <p className="text-xs tracking-[0.24em] uppercase text-gold">FAQ · SEREBRO 925</p>
+          <h2 className="mt-3 font-editorial text-3xl font-normal text-ivory sm:text-5xl">
+            {copy.sections.faqTitle}
+          </h2>
+          <p className="mt-2 text-sm text-silver/80">{copy.sections.faqSubtitle}</p>
+
+          <Accordion type="single" collapsible className="mt-8 divide-y divide-ivory/15 border-y border-ivory/15">
+            {cms.faqs.map((item) => (
+              <AccordionItem key={item.id} value={item.id} className="border-none">
+                <AccordionTrigger className="py-5 text-left font-editorial text-xl font-normal text-ivory hover:text-gold hover:no-underline sm:text-2xl">
+                  {item.q[lang]}
+                </AccordionTrigger>
+                <AccordionContent className="pb-5 text-sm leading-relaxed text-silver/85">
+                  {item.a[lang]}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* 10. Visit Our Samarkand Boutique, Yandex Taxi & Direct Owner Contact (Warm Ivory) */}
+      <section data-reveal className="section-ivory py-20 sm:py-24">
+        <div className="mx-auto grid max-w-[1280px] gap-10 px-4 sm:px-6 lg:grid-cols-2">
+          {/* Location & Yandex Taxi */}
+          <div className="border border-border bg-card p-8">
+            <p className="text-xs tracking-[0.22em] uppercase text-gold">SAMARKAND</p>
+            <h2 className="mt-3 font-editorial text-3xl font-normal text-obsidian sm:text-4xl">
+              {copy.sections.visitTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {copy.sections.visitSubtitle}
+            </p>
+            <p className="mt-5 flex items-center gap-2 text-sm font-medium text-obsidian">
+              <MapPin className="h-4 w-4 text-gold shrink-0" />
+              {cms.contacts.addressLabel[lang]}
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href={cms.contacts.yandexTaxiUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 bg-obsidian px-6 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase text-ivory transition-colors hover:bg-charcoal"
+              >
+                <Car className="h-4 w-4 text-gold" />
+                {copy.sections.orderYandexTaxi}
+              </a>
+              <a
+                href={cms.contacts.yandexMapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 border border-obsidian px-6 py-3.5 text-xs font-medium tracking-[0.16em] uppercase text-obsidian transition-colors hover:bg-obsidian hover:text-ivory"
+              >
+                <MapPin className="h-4 w-4" />
+                {copy.sections.openYandexMaps}
+              </a>
+            </div>
+          </div>
+
+          {/* Owner Contact & Official Channels */}
+          <div className="border border-border bg-card p-8">
+            <p className="text-xs tracking-[0.22em] uppercase text-gold">
+              {cms.contacts.ownerName}
+            </p>
+            <h2 className="mt-3 font-editorial text-3xl font-normal text-obsidian sm:text-4xl">
+              {copy.sections.contactOwnerTitle}
+            </h2>
+
+            <div className="mt-5 flex flex-wrap gap-4 text-sm font-medium text-obsidian">
+              <a
+                href={`tel:${cms.contacts.phonePrimary.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 hover:text-gold"
+              >
+                <Phone className="h-4 w-4 text-gold" />
+                {cms.contacts.phonePrimary}
+              </a>
+              <a
+                href={`tel:${cms.contacts.phoneSecondary.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 hover:text-gold"
+              >
+                <Phone className="h-4 w-4 text-gold" />
+                {cms.contacts.phoneSecondary}
+              </a>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <a
+                href={cms.contacts.telegramOwnerUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-obsidian px-4 py-3 text-xs font-semibold tracking-[0.14em] uppercase text-ivory hover:bg-charcoal"
+              >
+                <Send className="h-4 w-4 text-gold" />
+                {copy.sections.chatTelegramOwner}
+              </a>
+              <a
+                href={cms.contacts.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-obsidian px-4 py-3 text-xs font-medium tracking-[0.14em] uppercase text-obsidian hover:bg-obsidian hover:text-ivory"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {copy.sections.chatWhatsapp}
+              </a>
+              <a
+                href={cms.contacts.telegramChannelUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-border bg-ivory px-4 py-2.5 text-xs font-medium text-obsidian hover:border-gold"
+              >
+                <Send className="h-3.5 w-3.5 text-gold" />
+                {copy.sections.openTelegramChannel}
+              </a>
+              <a
+                href={cms.contacts.youtubeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-border bg-ivory px-4 py-2.5 text-xs font-medium text-obsidian hover:border-gold"
+              >
+                <Youtube className="h-3.5 w-3.5 text-gold" />
+                {copy.sections.openYoutube}
+              </a>
+              <a
+                href={cms.contacts.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-border bg-ivory px-4 py-2.5 text-xs font-medium text-obsidian hover:border-gold"
+              >
+                <Instagram className="h-3.5 w-3.5 text-gold" />
+                Instagram
+              </a>
+              <a
+                href={cms.contacts.facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-border bg-ivory px-4 py-2.5 text-xs font-medium text-obsidian hover:border-gold"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-gold" />
+                {copy.sections.openFacebook}
+              </a>
+            </div>
           </div>
         </div>
       </section>

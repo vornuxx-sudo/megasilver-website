@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Instagram, MapPin, Phone, Send } from "lucide-react";
+import { Instagram, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 
@@ -70,7 +70,16 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://instagram.com/mega_silver_uz"
+                  href="tel:+998944647772"
+                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                >
+                  <Phone className="h-4 w-4 text-gold shrink-0" />
+                  <span>+998 94 464 77 72</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/mega_silver_uz/"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
@@ -81,13 +90,24 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://t.me/mega_silver_uz"
+                  href="https://t.me/Megaasilver"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
                 >
                   <Send className="h-4 w-4 text-gold shrink-0" />
-                  <span>Telegram</span>
+                  <span>t.me/Megaasilver</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.youtube.com/@mega_silver_uz"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                >
+                  <Youtube className="h-4 w-4 text-gold shrink-0" />
+                  <span>YouTube @mega_silver_uz</span>
                 </a>
               </li>
             </ul>

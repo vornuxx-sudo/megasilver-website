@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   LogOut,
   Package,
+  Palette,
   Pencil,
   Plus,
   Settings,
@@ -34,6 +35,7 @@ import type {
 import { formatUZS, resolveProductImageUrl } from "@/lib/format";
 import { translations } from "@/locales/translations";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
+import { AdminSiteEditor } from "@/components/admin/AdminSiteEditor";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -49,7 +51,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type AdminTab = "overview" | "products" | "orders" | "promotions" | "settings";
+type AdminTab = "overview" | "products" | "orders" | "promotions" | "design" | "settings";
 
 const ORDER_STATUSES: OrderStatus[] = [
   "new",
@@ -274,6 +276,7 @@ function AdminPage() {
               ["products", `Mahsulotlar (${products.length})`, Package],
               ["orders", `Buyurtmalar (${orders.length})`, ShoppingCart],
               ["promotions", `Promokodlar (${promotions.length})`, Tag],
+              ["design", "Dizayn & Kontent (CMS)", Palette],
               ["settings", "Sozlamalar", Settings],
             ] as const
           ).map(([id, label, Icon]) => (
@@ -716,6 +719,18 @@ function AdminPage() {
               Saqlash
             </button>
           </form>
+        )}
+
+        {/* FULL SITE CMS & THEME DESIGNER */}
+        {tab === "design" && settings && (
+          <AdminSiteEditor
+            content={settings.site_content}
+            onChange={(next) => setSettings({ ...settings, site_content: next })}
+            onSave={async () => {
+              await updateSettingsFn({ data: settings });
+              toast.success("Sayt dizayni va matnlari yangilandi!");
+            }}
+          />
         )}
       </div>
 

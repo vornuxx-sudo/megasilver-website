@@ -7,6 +7,7 @@ import { getProductBySlug } from "@/lib/store.functions";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { formatUZS, getMetalLabel, resolveProductImageUrl } from "@/lib/format";
+import { getLocalizedProductDesc, getLocalizedProductName } from "@/lib/cms-defaults";
 import { ProductCard } from "@/components/ProductCard";
 
 const productQueryOptions = (slug: string) =>
@@ -80,8 +81,8 @@ function ProductDetailPage() {
       ? product.images.map((i) => resolveProductImageUrl(i.url, i.storage_path))
       : ["/images/catalog/prod-ring-silver.jpg"];
   const activeImg = images[activeIdx] ?? images[0]!;
-  const name = lang === "ru" ? product.name_ru : product.name_uz;
-  const desc = lang === "ru" ? product.description_ru : product.description_uz;
+  const name = getLocalizedProductName(product, lang);
+  const desc = getLocalizedProductDesc(product, lang);
   const care = lang === "ru" ? product.care_instructions_ru : product.care_instructions_uz;
   const outOfStock = !product.is_available || product.stock_quantity <= 0;
   const wishlisted = isWishlisted(product.id);

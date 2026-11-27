@@ -1,4 +1,4 @@
-export type Language = "uz" | "ru";
+export type Language = "uz" | "ru" | "en";
 
 export type MetalType =
   | "925_sterling_silver"
@@ -25,6 +25,7 @@ export interface Category {
   slug: string;
   name_uz: string;
   name_ru: string;
+  name_en: string | null;
   sort_order: number;
 }
 
@@ -45,8 +46,10 @@ export interface Product {
   category_id: string | null;
   name_uz: string;
   name_ru: string;
+  name_en: string | null;
   description_uz: string;
   description_ru: string;
+  description_en: string | null;
   price_uzs: number;
   original_price_uzs: number | null;
   metal_type: MetalType;
@@ -85,6 +88,58 @@ export interface PaymentOptions {
   payme: boolean;
 }
 
+export interface TrilingualText {
+  uz: string;
+  ru: string;
+  en: string;
+}
+
+export interface FaqItem {
+  id: string;
+  q: TrilingualText;
+  a: TrilingualText;
+}
+
+export interface SiteTheme {
+  obsidian: string;
+  charcoal: string;
+  ivory: string;
+  gold: string;
+}
+
+export interface SiteContent {
+  theme: SiteTheme;
+  images: {
+    heroUrl: string;
+    editorialUrl: string;
+  };
+  captions: {
+    announcement: TrilingualText;
+    heroEyebrow: TrilingualText;
+    heroHeadline: TrilingualText;
+    heroSubheadline: TrilingualText;
+    heroCta: TrilingualText;
+    editorialTitle: TrilingualText;
+    editorialBody: TrilingualText;
+  };
+  contacts: {
+    ownerName: string;
+    phonePrimary: string;
+    phoneSecondary: string;
+    telegramChannelUrl: string;
+    telegramOwnerUrl: string;
+    instagramUrl: string;
+    youtubeUrl: string;
+    whatsappUrl: string;
+    facebookUrl: string;
+    taplinkUrl: string;
+    yandexMapsUrl: string;
+    yandexTaxiUrl: string;
+    addressLabel: TrilingualText;
+  };
+  faqs: FaqItem[];
+}
+
 export interface StoreSettings {
   id: number;
   brand_name: string;
@@ -100,6 +155,7 @@ export interface StoreSettings {
   default_language: Language;
   exchange_policy_uz: string;
   exchange_policy_ru: string;
+  site_content: SiteContent;
 }
 
 export interface CartItem {
@@ -107,6 +163,7 @@ export interface CartItem {
   slug: string;
   name_uz: string;
   name_ru: string;
+  name_en?: string | null;
   price_uzs: number;
   image: string;
   size: string | null;

@@ -15,6 +15,7 @@ import {
 } from "@/lib/format";
 import { placeOrder } from "@/lib/store.functions";
 import type { DeliveryMethod, PaymentMethod } from "@/lib/types";
+import { getLocalizedProductName } from "@/lib/cms-defaults";
 
 export const Route = createFileRoute("/checkout")({
   loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQueryOptions),
@@ -116,7 +117,7 @@ function CheckoutPage() {
     }
 
     const dest = UZBEKISTAN_DESTINATIONS.find((d) => d.id === regionId);
-    const regionLabel = dest ? (lang === "ru" ? dest.ru : dest.uz) : regionId;
+    const regionLabel = dest ? dest[lang] : regionId;
 
     setSubmitting(true);
     try {
@@ -303,7 +304,7 @@ function CheckoutPage() {
                 >
                   {UZBEKISTAN_DESTINATIONS.map((dest) => (
                     <option key={dest.id} value={dest.id}>
-                      {lang === "ru" ? dest.ru : dest.uz}
+                      {dest[lang]}
                     </option>
                   ))}
                 </select>
@@ -459,7 +460,7 @@ function CheckoutPage() {
                       />
                       <div className="min-w-0">
                         <p className="truncate font-medium text-obsidian">
-                          {lang === "ru" ? item.name_ru : item.name_uz}
+                          {getLocalizedProductName(item, lang)}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {item.size ? `${item.size} · ` : ""}× {item.quantity}

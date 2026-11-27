@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          name_en: string | null
           name_ru: string
           name_uz: string
           slug: string
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          name_en?: string | null
           name_ru: string
           name_uz: string
           slug: string
@@ -34,6 +36,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          name_en?: string | null
           name_ru?: string
           name_uz?: string
           slug?: string
@@ -295,6 +298,7 @@ export type Database = {
           care_instructions_uz: string | null
           category_id: string | null
           created_at: string
+          description_en: string | null
           description_ru: string
           description_uz: string
           exchange_eligible: boolean
@@ -305,6 +309,7 @@ export type Database = {
           is_featured: boolean
           is_new_arrival: boolean
           metal_type: string
+          name_en: string | null
           name_ru: string
           name_uz: string
           original_price_uzs: number | null
@@ -323,6 +328,7 @@ export type Database = {
           care_instructions_uz?: string | null
           category_id?: string | null
           created_at?: string
+          description_en?: string | null
           description_ru?: string
           description_uz?: string
           exchange_eligible?: boolean
@@ -333,6 +339,7 @@ export type Database = {
           is_featured?: boolean
           is_new_arrival?: boolean
           metal_type: string
+          name_en?: string | null
           name_ru: string
           name_uz: string
           original_price_uzs?: number | null
@@ -351,6 +358,7 @@ export type Database = {
           care_instructions_uz?: string | null
           category_id?: string | null
           created_at?: string
+          description_en?: string | null
           description_ru?: string
           description_uz?: string
           exchange_eligible?: boolean
@@ -361,6 +369,7 @@ export type Database = {
           is_featured?: boolean
           is_new_arrival?: boolean
           metal_type?: string
+          name_en?: string | null
           name_ru?: string
           name_uz?: string
           original_price_uzs?: number | null
@@ -436,6 +445,7 @@ export type Database = {
           instagram_url: string
           payment_options: Json
           phone: string
+          site_content: Json
           telegram_contact: string
           updated_at: string
         }
@@ -453,6 +463,7 @@ export type Database = {
           instagram_url?: string
           payment_options?: Json
           phone?: string
+          site_content?: Json
           telegram_contact?: string
           updated_at?: string
         }
@@ -470,6 +481,7 @@ export type Database = {
           instagram_url?: string
           payment_options?: Json
           phone?: string
+          site_content?: Json
           telegram_contact?: string
           updated_at?: string
         }

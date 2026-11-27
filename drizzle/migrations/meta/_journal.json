@@ -8,6 +8,13 @@
       "when": 1795799377008,
       "tag": "0000_create_mega_silver_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795800262823,
+      "tag": "0001_add_cms_and_english_support",
+      "breakpoints": true
     }
   ]
 }

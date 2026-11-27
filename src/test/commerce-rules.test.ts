@@ -11,6 +11,7 @@ describe("Mega Silver Uzbekistan commerce rules", () => {
   it("formats UZS prices consistently in Uzbek and Russian", () => {
     expect(formatUZS(850000, "uz")).toBe("850,000 so'm");
     expect(formatUZS(1650000, "ru")).toBe("1,650,000 сум");
+    expect(formatUZS(45000, "en")).toBe("45,000 UZS");
   });
 
   it("validates and normalizes +998 Uzbekistan phone numbers", () => {

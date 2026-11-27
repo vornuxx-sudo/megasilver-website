@@ -4,7 +4,9 @@ export function formatUZS(amount: number, lang: Language = "uz"): string {
   const formatted = Math.round(amount)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return lang === "ru" ? `${formatted} сум` : `${formatted} so'm`;
+  if (lang === "ru") return `${formatted} сум`;
+  if (lang === "en") return `${formatted} UZS`;
+  return `${formatted} so'm`;
 }
 
 export function normalizeUzbekPhone(raw: string): string {
@@ -34,40 +36,44 @@ export interface UzbekistanDestination {
   id: string;
   uz: string;
   ru: string;
+  en: string;
   isSamarkandCity?: boolean;
 }
 
 export const UZBEKISTAN_DESTINATIONS: UzbekistanDestination[] = [
-  { id: "samarkand_city", uz: "Samarqand shahri", ru: "г. Самарканд", isSamarkandCity: true },
-  { id: "samarkand_region", uz: "Samarqand viloyati", ru: "Самаркандская область" },
-  { id: "tashkent_city", uz: "Toshkent shahri", ru: "г. Ташкент" },
-  { id: "tashkent_region", uz: "Toshkent viloyati", ru: "Ташкентская область" },
-  { id: "bukhara", uz: "Buxoro viloyati", ru: "Бухарская область" },
-  { id: "jizzakh", uz: "Jizzax viloyati", ru: "Джизакская область" },
-  { id: "kashkadarya", uz: "Qashqadaryo viloyati", ru: "Кашкадарьинская область" },
-  { id: "navoi", uz: "Navoiy viloyati", ru: "Навоийская область" },
-  { id: "namangan", uz: "Namangan viloyati", ru: "Наманганская область" },
-  { id: "andijan", uz: "Andijon viloyati", ru: "Андижанская область" },
-  { id: "fergana", uz: "Farg'ona viloyati", ru: "Ферганская область" },
-  { id: "surkhandarya", uz: "Surxondaryo viloyati", ru: "Сурхандарьинская область" },
-  { id: "syrdarya", uz: "Sirdaryo viloyati", ru: "Сырдарьинская область" },
-  { id: "khorezm", uz: "Xorazm viloyati", ru: "Хорезмская область" },
-  { id: "karakalpakstan", uz: "Qoraqalpog'iston Respublikasi", ru: "Республика Каракалпакстан" },
+  { id: "samarkand_city", uz: "Samarqand shahri", ru: "г. Самарканд", en: "Samarkand City", isSamarkandCity: true },
+  { id: "samarkand_region", uz: "Samarqand viloyati", ru: "Самаркандская область", en: "Samarkand Region" },
+  { id: "tashkent_city", uz: "Toshkent shahri", ru: "г. Ташкент", en: "Tashkent City" },
+  { id: "tashkent_region", uz: "Toshkent viloyati", ru: "Ташкентская область", en: "Tashkent Region" },
+  { id: "bukhara", uz: "Buxoro viloyati", ru: "Бухарская область", en: "Bukhara Region" },
+  { id: "jizzakh", uz: "Jizzax viloyati", ru: "Джизакская область", en: "Jizzakh Region" },
+  { id: "kashkadarya", uz: "Qashqadaryo viloyati", ru: "Кашкадарьинская область", en: "Kashkadarya Region" },
+  { id: "navoi", uz: "Navoiy viloyati", ru: "Навоийская область", en: "Navoi Region" },
+  { id: "namangan", uz: "Namangan viloyati", ru: "Наманганская область", en: "Namangan Region" },
+  { id: "andijan", uz: "Andijon viloyati", ru: "Андижанская область", en: "Andijan Region" },
+  { id: "fergana", uz: "Farg'ona viloyati", ru: "Ферганская область", en: "Fergana Region" },
+  { id: "surkhandarya", uz: "Surxondaryo viloyati", ru: "Сурхандарьинская область", en: "Surkhandarya Region" },
+  { id: "syrdarya", uz: "Sirdaryo viloyati", ru: "Сырдарьинская область", en: "Syrdarya Region" },
+  { id: "khorezm", uz: "Xorazm viloyati", ru: "Хорезмская область", en: "Khorezm Region" },
+  { id: "karakalpakstan", uz: "Qoraqalpog'iston Respublikasi", ru: "Республика Каракалпакстан", en: "Republic of Karakalpakstan" },
 ];
 
 export function getMetalLabel(metal: MetalType, lang: Language): string {
-  const map: Record<MetalType, { uz: string; ru: string }> = {
+  const map: Record<MetalType, { uz: string; ru: string; en: string }> = {
     "925_sterling_silver": {
       uz: "925 probali kumush",
       ru: "Серебро 925 пробы",
+      en: "925 Sterling Silver",
     },
     gold_tone_925_silver: {
       uz: "Oltin rangli 925 kumush",
       ru: "Серебро 925 в золотом оттенке",
+      en: "Gold-Tone 925 Silver",
     },
     gold_plated_925_silver: {
       uz: "Oltin qoplamali 925 kumush",
       ru: "Серебро 925 с позолотой",
+      en: "Gold-Plated 925 Silver",
     },
   };
   return map[metal][lang];

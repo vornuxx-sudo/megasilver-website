@@ -8,6 +8,7 @@ import { t } from "@/locales/translations";
 import { ProductCard } from "@/components/ProductCard";
 import type { MetalType } from "@/lib/types";
 import { getMetalLabel } from "@/lib/format";
+import { getLocalizedCategoryName } from "@/lib/cms-defaults";
 
 interface CatalogSearch {
   category?: string;
@@ -98,7 +99,7 @@ function CatalogPage() {
       if (max !== null && !Number.isNaN(max) && p.price_uzs > max) return false;
       if (q) {
         const haystack =
-          `${p.name_uz} ${p.name_ru} ${p.description_uz} ${p.description_ru} ${p.sku}`.toLowerCase();
+          `${p.name_uz} ${p.name_ru} ${p.name_en ?? ""} ${p.description_uz} ${p.description_ru} ${p.description_en ?? ""} ${p.sku}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -215,7 +216,7 @@ function CatalogPage() {
                   : "border-border bg-card text-obsidian hover:border-gold"
               }`}
             >
-              {lang === "ru" ? cat.name_ru : cat.name_uz}
+              {getLocalizedCategoryName(cat, lang)}
             </button>
           ))}
         </div>

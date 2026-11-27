@@ -17,6 +17,7 @@ import type {
   StoreSettings,
 } from "./types";
 import { formatUZS, isValidUzbekPhone, normalizeUzbekPhone } from "./format";
+import { DEFAULT_SITE_CONTENT, mergeSiteContent } from "./cms-defaults";
 
 function createPublicSupabase() {
   const url = process.env["SUPABASE_URL"]!;
@@ -65,6 +66,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
     "Eski 925 probali kumush taqinchoqlaringizni yangi kolleksiyamizdagi mahsulotlarga almashtirishingiz mumkin.",
   exchange_policy_ru:
     "Вы можете обменять старые украшения из серебра 925 пробы на изделия из нашей новой коллекции.",
+  site_content: DEFAULT_SITE_CONTENT,
 };
 
 function mapProduct(
@@ -78,8 +80,10 @@ function mapProduct(
     category_id: row.category_id,
     name_uz: row.name_uz,
     name_ru: row.name_ru,
+    name_en: row.name_en,
     description_uz: row.description_uz,
     description_ru: row.description_ru,
+    description_en: row.description_en,
     price_uzs: Number(row.price_uzs),
     original_price_uzs: row.original_price_uzs !== null ? Number(row.original_price_uzs) : null,
     metal_type: row.metal_type as MetalType,
@@ -125,6 +129,7 @@ function mapSettings(
     default_language: (row.default_language as Language) ?? "uz",
     exchange_policy_uz: row.exchange_policy_uz,
     exchange_policy_ru: row.exchange_policy_ru,
+    site_content: mergeSiteContent(row.site_content),
   };
 }
 
@@ -157,6 +162,7 @@ export const getStorefrontData = createServerFn({ method: "GET" }).handler(async
     slug: c.slug,
     name_uz: c.name_uz,
     name_ru: c.name_ru,
+    name_en: c.name_en,
     sort_order: c.sort_order,
   }));
 

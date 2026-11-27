@@ -3,6 +3,7 @@ import { Heart, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatUZS, getMetalLabel, resolveProductImageUrl } from "@/lib/format";
+import { getLocalizedProductName } from "@/lib/cms-defaults";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 
@@ -14,7 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
   const imageUrl = firstImg
     ? resolveProductImageUrl(firstImg.url, firstImg.storage_path)
     : "/images/catalog/prod-ring-silver.jpg";
-  const name = lang === "ru" ? product.name_ru : product.name_uz;
+  const name = getLocalizedProductName(product, lang);
   const outOfStock = !product.is_available || product.stock_quantity <= 0;
 
   const handleQuickAdd = () => {

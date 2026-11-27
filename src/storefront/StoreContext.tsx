@@ -53,7 +53,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem(LANG_KEY);
-      if (savedLang === "uz" || savedLang === "ru") setLangState(savedLang);
+      if (savedLang === "uz" || savedLang === "ru" || savedLang === "en") setLangState(savedLang);
       const savedCart = localStorage.getItem(CART_KEY);
       if (savedCart) setCart(JSON.parse(savedCart) as CartItem[]);
       const savedWish = localStorage.getItem(WISHLIST_KEY);
@@ -129,6 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             slug: product.slug,
             name_uz: product.name_uz,
             name_ru: product.name_ru,
+            name_en: product.name_en,
             price_uzs: product.price_uzs,
             image: imageUrl,
             size,

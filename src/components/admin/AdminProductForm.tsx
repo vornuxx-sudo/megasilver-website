@@ -33,8 +33,10 @@ export function AdminProductForm({
   );
   const [nameUz, setNameUz] = useState(product?.name_uz ?? "");
   const [nameRu, setNameRu] = useState(product?.name_ru ?? "");
+  const [nameEn, setNameEn] = useState(product?.name_en ?? "");
   const [descUz, setDescUz] = useState(product?.description_uz ?? "");
   const [descRu, setDescRu] = useState(product?.description_ru ?? "");
+  const [descEn, setDescEn] = useState(product?.description_en ?? "");
   const [priceUzs, setPriceUzs] = useState(String(product?.price_uzs ?? 0));
   const [origPrice, setOrigPrice] = useState(
     product?.original_price_uzs !== null && product?.original_price_uzs !== undefined
@@ -122,8 +124,10 @@ export function AdminProductForm({
           category_id: categoryId || null,
           name_uz: nameUz.trim(),
           name_ru: nameRu.trim() || nameUz.trim(),
+          name_en: nameEn.trim() || null,
           description_uz: descUz.trim(),
           description_ru: descRu.trim(),
+          description_en: descEn.trim() || null,
           price_uzs: Math.max(0, Math.round(Number(priceUzs) || 0)),
           original_price_uzs: origPrice.trim() ? Math.max(0, Math.round(Number(origPrice))) : null,
           metal_type: metalType,
@@ -170,7 +174,7 @@ export function AdminProductForm({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 text-sm">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="text-xs font-medium uppercase text-muted-foreground">Nomi (UZ) *</label>
               <input
@@ -186,6 +190,14 @@ export function AdminProductForm({
                 required
                 value={nameRu}
                 onChange={(e) => setNameRu(e.target.value)}
+                className="mt-1 w-full border border-border bg-card px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium uppercase text-muted-foreground">Name (EN)</label>
+              <input
+                value={nameEn}
+                onChange={(e) => setNameEn(e.target.value)}
                 className="mt-1 w-full border border-border bg-card px-3 py-2"
               />
             </div>
@@ -306,7 +318,7 @@ export function AdminProductForm({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="text-xs font-medium uppercase text-muted-foreground">Tavsif (UZ)</label>
               <textarea
@@ -322,6 +334,15 @@ export function AdminProductForm({
                 rows={2}
                 value={descRu}
                 onChange={(e) => setDescRu(e.target.value)}
+                className="mt-1 w-full border border-border bg-card px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium uppercase text-muted-foreground">Description (EN)</label>
+              <textarea
+                rows={2}
+                value={descEn}
+                onChange={(e) => setDescEn(e.target.value)}
                 className="mt-1 w-full border border-border bg-card px-3 py-2"
               />
             </div>
