@@ -245,32 +245,37 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     return { product, related };
   });
 
+const promoValidationSchema = z.object({
+  code: z.string().trim().min(1).max(40),
+  subtotal_uzs: z.number().finite().min(0).max(1_000_000_000),
+});
+
 export const validatePromoCode = createServerFn({ method: "POST" })
-  .inputValidator((input: { code: string; subtotal_uzs: number }) => input)
+  .inputValidator((input: z.infer<typeof promoValidationSchema>) =>
+    promoValidationSchema.parse(input)
+  )
   .handler(async ({ data }): Promise<{ valid: boolean; promo?: AppliedPromo; error?: string }> => {
     const code = data.code.trim().toUpperCase();
-    if (!code) return { valid: false, error: "Promokod kiriting / Введите промокод" };
+    const genericInvalid = {
+      valid: false as const,
+      error: "Promokod yaroqsiz / Промокод недействителен",
+    };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: promo } = await supabaseAdmin
       .from("promotions")
-      .select("*")
+      .select("code, discount_type, discount_value, min_order_uzs, max_uses, used_count, expires_at")
       .eq("code", code)
       .eq("is_active", true)
       .maybeSingle();
 
-    if (!promo) return { valid: false, error: "Promokod topilmadi / Промокод не найден" };
-    if (promo.expires_at && new Date(promo.expires_at).getTime() < Date.now()) {
-      return { valid: false, error: "Promokod muddati tugagan / Срок промокода истек" };
-    }
-    if (promo.max_uses !== null && promo.used_count >= promo.max_uses) {
-      return { valid: false, error: "Promokod limiti tugagan / Лимит промокода исчерпан" };
-    }
-    if (data.subtotal_uzs < Number(promo.min_order_uzs)) {
-      return {
-        valid: false,
-        error: `Minimal buyurtma: ${formatUZS(Number(promo.min_order_uzs))}`,
-      };
+    if (
+      !promo ||
+      (promo.expires_at && new Date(promo.expires_at).getTime() < Date.now()) ||
+      (promo.max_uses !== null && promo.used_count >= promo.max_uses) ||
+      data.subtotal_uzs < Number(promo.min_order_uzs)
+    ) {
+      return genericInvalid;
     }
 
     const rawDiscount =
@@ -283,8 +288,6 @@ export const validatePromoCode = createServerFn({ method: "POST" })
       valid: true,
       promo: {
         code: promo.code,
-        discount_type: promo.discount_type as "percentage" | "fixed",
-        discount_value: Number(promo.discount_value),
         discount_uzs,
       },
     };

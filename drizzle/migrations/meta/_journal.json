@@ -15,6 +15,13 @@
       "when": 1795800262823,
       "tag": "0001_add_cms_and_english_support",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795801983107,
+      "tag": "0002_restrict_has_role_to_self",
+      "breakpoints": true
     }
   ]
 }

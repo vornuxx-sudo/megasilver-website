@@ -173,8 +173,6 @@ export interface CartItem {
 
 export interface AppliedPromo {
   code: string;
-  discount_type: "percentage" | "fixed";
-  discount_value: number;
   discount_uzs: number;
 }
 

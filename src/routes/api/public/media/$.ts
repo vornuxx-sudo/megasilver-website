@@ -1,15 +1,71 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const SAFE_STORAGE_PATH = /^[a-zA-Z0-9._/-]+$/;
+
+function extractMediaPathsFromSiteContent(siteContent: unknown): Set<string> {
+  const paths = new Set<string>();
+  if (!siteContent || typeof siteContent !== "object") return paths;
+  const images = (siteContent as { images?: Record<string, unknown> }).images;
+  if (!images || typeof images !== "object") return paths;
+
+  for (const val of Object.values(images)) {
+    if (typeof val !== "string") continue;
+    const prefix = "/api/public/media/";
+    if (val.startsWith(prefix)) {
+      const raw = val.slice(prefix.length);
+      try {
+        paths.add(decodeURIComponent(raw).replace(/^\/+/, ""));
+      } catch {
+        paths.add(raw.replace(/^\/+/, ""));
+      }
+    }
+  }
+  return paths;
+}
+
 export const Route = createFileRoute("/api/public/media/$")({
   server: {
     handlers: {
       GET: async ({ params }) => {
         const rawPath = params._splat ?? "";
-        const storagePath = decodeURIComponent(rawPath).replace(/^\/+/, "");
-        if (!storagePath || storagePath.includes("..")) {
+        let storagePath: string;
+        try {
+          storagePath = decodeURIComponent(rawPath).replace(/^\/+/, "");
+        } catch {
           return new Response("Invalid media path", { status: 400 });
         }
+        if (
+          !storagePath ||
+          storagePath.includes("..") ||
+          storagePath.includes("\\") ||
+          !SAFE_STORAGE_PATH.test(storagePath)
+        ) {
+          return new Response("Invalid media path", { status: 400 });
+        }
+
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // Only serve storage objects that are explicitly published in product_images or store_settings
+        const [productImageRes, settingsRes] = await Promise.all([
+          supabaseAdmin
+            .from("product_images")
+            .select("id")
+            .eq("storage_path", storagePath)
+            .limit(1)
+            .maybeSingle(),
+          supabaseAdmin
+            .from("store_settings")
+            .select("site_content")
+            .eq("id", 1)
+            .maybeSingle(),
+        ]);
+
+        const isPublishedProductImage = Boolean(productImageRes.data?.id);
+        const publishedSitePaths = extractMediaPathsFromSiteContent(settingsRes.data?.site_content);
+        if (!isPublishedProductImage && !publishedSitePaths.has(storagePath)) {
+          return new Response("Not found", { status: 404 });
+        }
+
         const { data, error } = await supabaseAdmin.storage
           .from("product-images")
           .download(storagePath);
