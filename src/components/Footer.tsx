@@ -15,6 +15,11 @@ export function Footer() {
     staleTime: 30_000,
   });
   const cms = storeData?.settings?.site_content;
+  const phonePrimary = cms?.contacts.phonePrimary || "+998 97 612 77 72";
+  const phoneSecondary = cms?.contacts.phoneSecondary || "+998 90 464 77 72";
+  const instagramUrl = cms?.contacts.instagramUrl || "https://www.instagram.com/mega_silver_uz/";
+  const telegramUrl = cms?.contacts.telegramChannelUrl || "https://t.me/Megaasilver";
+  const youtubeUrl = cms?.contacts.youtubeUrl || "https://www.youtube.com/@mega_silver_uz";
 
   if (pathname.startsWith("/admin")) return null;
 
@@ -71,25 +76,25 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="tel:+998976127772"
+                  href={`tel:${phonePrimary.replace(/[^\d+]/g, "")}`}
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
                 >
                   <Phone className="h-4 w-4 text-gold shrink-0" />
-                  <span>+998 97 612 77 72</span>
+                  <span>{phonePrimary}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+998944647772"
+                  href={`tel:${phoneSecondary.replace(/[^\d+]/g, "")}`}
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
                 >
                   <Phone className="h-4 w-4 text-gold shrink-0" />
-                  <span>+998 94 464 77 72</span>
+                  <span>{phoneSecondary}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.instagram.com/mega_silver_uz/"
+                  href={instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
@@ -100,7 +105,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://t.me/Megaasilver"
+                  href={telegramUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"
@@ -111,7 +116,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://www.youtube.com/@mega_silver_uz"
+                  href={youtubeUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-ivory"

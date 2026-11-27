@@ -228,7 +228,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   contacts: {
     ownerName: "Begzod Jumaev",
     phonePrimary: "+998 97 612 77 72",
-    phoneSecondary: "+998 94 464 77 72",
+    phoneSecondary: "+998 90 464 77 72",
     telegramChannelUrl: "https://t.me/Megaasilver",
     telegramOwnerUrl: "https://t.me/Megaasilver",
     instagramUrl: "https://www.instagram.com/mega_silver_uz/",

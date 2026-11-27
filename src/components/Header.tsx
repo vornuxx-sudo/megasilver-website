@@ -67,7 +67,7 @@ export function Header() {
       <div className="section-obsidian border-b border-ivory/10 px-4 py-2 text-center text-[11px] tracking-[0.18em] uppercase text-silver">
         <div className="store-container flex items-center justify-between gap-2">
           <span className="hidden lg:inline text-gold">
-            {cms?.contacts.phonePrimary || "+998 97 612 77 72"} · {cms?.contacts.phoneSecondary || "+998 94 464 77 72"}
+            {cms?.contacts.phonePrimary || "+998 97 612 77 72"} · {cms?.contacts.phoneSecondary || "+998 90 464 77 72"}
           </span>
           <p className="mx-auto truncate">{announcement}</p>
           <span className="hidden sm:inline text-silver">
