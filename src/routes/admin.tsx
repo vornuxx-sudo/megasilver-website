@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  Activity,
   ArrowLeft,
+  Code2,
+  FileText,
   LogOut,
   Package,
   Palette,
   Pencil,
   Plus,
   Settings,
+  Shield,
   ShoppingCart,
   Tag,
   Trash2,
@@ -19,31 +24,52 @@ import {
   checkAdminAccess,
   deleteProduct,
   deletePromotion,
+  discardDraftSiteContent,
   getAdminDashboardData,
+  getOrderReceiptUrl,
+  grantOrUpdateStaffMember,
+  publishSiteContent,
+  restoreSiteVersion,
+  reviewOrderPayment,
+  revokeStaffMember,
+  saveDraftSiteContent,
   savePromotion,
+  updateCategory,
   updateOrderStatus,
   updateStoreSettings,
 } from "@/lib/admin.functions";
+import { trackLoginRateLimit } from "@/lib/store.functions";
 import type {
+  ActivityLogRecord,
+  AdminMemberRecord,
   Category,
+  CustomerSummary,
   OrderRecord,
-  OrderStatus,
   Product,
   PromotionRecord,
+  SavedThemePreset,
+  SiteContent,
+  SiteVersionRecord,
+  StaffPermissions,
+  StaffRoleLevel,
   StoreSettings,
 } from "@/lib/types";
 import { formatUZS, resolveProductImageUrl } from "@/lib/format";
-import { translations } from "@/locales/translations";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
-import { AdminSiteEditor } from "@/components/admin/AdminSiteEditor";
+import { AdminDesignStudio } from "@/components/admin/AdminDesignStudio";
+import { AdminContentEditor } from "@/components/admin/AdminContentEditor";
+import { AdminOrdersPanel } from "@/components/admin/AdminOrdersPanel";
+import { AdminAccessAndLogs } from "@/components/admin/AdminAccessAndLogs";
+import { AdminSettingsPanel } from "@/components/admin/AdminSettingsPanel";
+import { BUILTIN_THEME_PRESETS, DEFAULT_SITE_CONTENT } from "@/lib/cms-defaults";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard | Mega Silver — SEREBRO 925" },
-      { name: "description", content: "Protected administration portal for Mega Silver | SEREBRO 925." },
-      { property: "og:title", content: "Admin Dashboard | Mega Silver" },
-      { property: "og:description", content: "Protected administration portal for Mega Silver." },
+      { title: "Owner Control Center | Mega Silver — SEREBRO 925" },
+      { name: "description", content: "Protected Owner Control Center for Mega Silver | SEREBRO 925." },
+      { property: "og:title", content: "Owner Control Center | Mega Silver" },
+      { property: "og:description", content: "Protected Owner Control Center for Mega Silver." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -51,28 +77,43 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type AdminTab = "overview" | "products" | "orders" | "promotions" | "design" | "settings";
-
-const ORDER_STATUSES: OrderStatus[] = [
-  "new",
-  "confirmed",
-  "processing",
-  "shipping",
-  "delivered",
-  "cancelled",
-];
+type AdminTab =
+  | "overview"
+  | "design"
+  | "content"
+  | "products"
+  | "orders"
+  | "promotions"
+  | "settings"
+  | "staff"
+  | "logs"
+  | "developer";
 
 function AdminPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const checkAccessFn = useServerFn(checkAdminAccess);
   const loadDashboardFn = useServerFn(getAdminDashboardData);
   const deleteProdFn = useServerFn(deleteProduct);
+  const updateCatFn = useServerFn(updateCategory);
   const updateStatusFn = useServerFn(updateOrderStatus);
+  const reviewPaymentFn = useServerFn(reviewOrderPayment);
+  const getReceiptUrlFn = useServerFn(getOrderReceiptUrl);
   const savePromoFn = useServerFn(savePromotion);
   const deletePromoFn = useServerFn(deletePromotion);
+  const saveDraftFn = useServerFn(saveDraftSiteContent);
+  const discardDraftFn = useServerFn(discardDraftSiteContent);
+  const publishSiteFn = useServerFn(publishSiteContent);
+  const restoreVersionFn = useServerFn(restoreSiteVersion);
   const updateSettingsFn = useServerFn(updateStoreSettings);
+  const grantStaffFn = useServerFn(grantOrUpdateStaffMember);
+  const revokeStaffFn = useServerFn(revokeStaffMember);
+  const rateLimitFn = useServerFn(trackLoginRateLimit);
 
   const [authState, setAuthState] = useState<"loading" | "signed_out" | "forbidden" | "admin">("loading");
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [roleLevel, setRoleLevel] = useState<StaffRoleLevel>("admin");
+  const [permissions, setPermissions] = useState<StaffPermissions | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signingIn, setSigningIn] = useState(false);
@@ -81,8 +122,16 @@ function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [customers, setCustomers] = useState<CustomerSummary[]>([]);
   const [promotions, setPromotions] = useState<PromotionRecord[]>([]);
   const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [draftContent, setDraftContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+  const [hasServerDraft, setHasServerDraft] = useState(false);
+  const [savedThemes, setSavedThemes] = useState<SavedThemePreset[]>(BUILTIN_THEME_PRESETS);
+  const [versions, setVersions] = useState<SiteVersionRecord[]>([]);
+  const [activityLogs, setActivityLogs] = useState<ActivityLogRecord[]>([]);
+  const [staffMembers, setStaffMembers] = useState<AdminMemberRecord[]>([]);
+  const [cmsBusy, setCmsBusy] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
 
   // Promo form state
@@ -95,11 +144,22 @@ function AdminPage() {
 
   const refreshDashboard = useCallback(async () => {
     const data = await loadDashboardFn();
+    setRoleLevel(data.staff.roleLevel);
+    setPermissions(data.staff.permissions);
     setCategories(data.categories);
     setProducts(data.products);
     setOrders(data.orders);
+    setCustomers(data.customers);
     setPromotions(data.promotions);
     setSettings(data.settings);
+    setVersions(data.versions);
+    setActivityLogs(data.activityLogs);
+    setStaffMembers(data.staffMembers);
+    if (data.settings) {
+      setDraftContent(data.settings.draft_site_content ?? data.settings.site_content);
+      setHasServerDraft(Boolean(data.settings.draft_site_content));
+      setSavedThemes(data.settings.saved_themes ?? BUILTIN_THEME_PRESETS);
+    }
   }, [loadDashboardFn]);
 
   const verifySession = useCallback(async () => {
@@ -132,14 +192,25 @@ function AdminPage() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
     setSigningIn(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setSigningIn(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      const check = await rateLimitFn({ data: { email: cleanEmail, outcome: "check" } });
+      if (!check.allowed) {
+        toast.error(`Too many failed attempts. Try again in ${Math.ceil(check.retryAfterSeconds / 60)} min.`);
+        return;
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      if (error) {
+        await rateLimitFn({ data: { email: cleanEmail, outcome: "fail" } });
+        toast.error(error.message);
+        return;
+      }
+      await rateLimitFn({ data: { email: cleanEmail, outcome: "success" } });
+      await verifySession();
+    } finally {
+      setSigningIn(false);
     }
-    await verifySession();
   };
 
   const handleForgotPassword = async () => {
@@ -155,8 +226,11 @@ function AdminPage() {
   };
 
   const handleSignOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
     setAuthState("signed_out");
+    void navigate({ to: "/", replace: true });
   };
 
   if (authState === "loading") {
@@ -171,23 +245,28 @@ function AdminPage() {
     return (
       <div className="section-obsidian flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md border border-ivory/15 bg-charcoal p-8">
-          <p className="text-[11px] tracking-[0.24em] uppercase text-gold">MEGA SILVER · ADMIN</p>
+          <p className="text-[11px] tracking-[0.24em] uppercase text-gold">MEGA SILVER · OWNER CONTROL CENTER</p>
           <h1 className="mt-2 font-editorial text-3xl font-normal text-ivory">
-            Boshqaruv paneliga kirish
+            Owner & Staff Sign In
           </h1>
 
           {authState === "forbidden" ? (
             <div className="mt-5 space-y-4 text-sm text-silver">
               <p>
-                Siz <strong className="text-ivory">{userEmail}</strong> sifatida kirgansiz, lekin ushbu
-                hisobga <code className="text-gold">admin</code> roli biriktirilmagan.
+                Signed in as <strong className="text-ivory">{userEmail}</strong>, which is a standard customer account without admin privileges.
               </p>
+              <Link
+                to="/account"
+                className="block w-full bg-gold py-3 text-center text-xs font-semibold uppercase tracking-wider text-obsidian"
+              >
+                Go to Customer Account
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
                 className="w-full border border-ivory/30 py-3 text-xs tracking-wider uppercase text-ivory hover:border-gold"
               >
-                Chiqish
+                Sign Out
               </button>
             </div>
           ) : (
@@ -241,19 +320,37 @@ function AdminPage() {
   const totalSales = orders
     .filter((o) => o.status !== "cancelled")
     .reduce((sum, o) => sum + o.total_uzs, 0);
+  const isOwner = roleLevel === "owner";
+  const can = (k: keyof StaffPermissions) => isOwner || Boolean(permissions?.[k]);
+
+  const tabs: ReadonlyArray<[AdminTab, string, typeof Package, boolean]> = [
+    ["overview", "Overview", ShoppingCart, true],
+    ["design", "Design Studio", Palette, can("design")],
+    ["content", "Content & Sections", FileText, can("content")],
+    ["products", `Products (${products.length})`, Package, can("products")],
+    ["orders", `Orders (${orders.length})`, ShoppingCart, can("orders") || can("customers")],
+    ["promotions", `Promotions (${promotions.length})`, Tag, can("promotions")],
+    ["settings", "Store Settings", Settings, can("settings")],
+    ["staff", "Staff & Roles", Shield, isOwner],
+    ["logs", `Activity Logs (${activityLogs.length})`, Activity, can("logs")],
+    ["developer", "Developer", Code2, can("developer_tools")],
+  ];
 
   return (
     <div className="min-h-screen bg-ivory text-obsidian">
       <header className="section-obsidian border-b border-ivory/10 px-4 py-4">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-silver hover:text-gold">
               <ArrowLeft className="h-3.5 w-3.5" />
-              Do'kon
+              Storefront
             </Link>
-            <h1 className="font-editorial text-2xl text-ivory">Mega Silver · Admin</h1>
+            <h1 className="font-editorial text-2xl text-ivory">Mega Silver · Owner Control Center</h1>
           </div>
           <div className="flex items-center gap-3 text-xs text-silver">
+            <span className="border border-gold/50 bg-gold/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold">
+              {roleLevel}
+            </span>
             <span className="hidden sm:inline">{userEmail}</span>
             <button
               type="button"
@@ -261,25 +358,17 @@ function AdminPage() {
               className="inline-flex items-center gap-1.5 border border-ivory/25 px-3 py-1.5 text-ivory hover:border-gold"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Chiqish
+              Sign Out
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
-        {/* Tabs */}
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
         <div className="flex gap-2 overflow-x-auto border-b border-border pb-3">
-          {(
-            [
-              ["overview", "Umumiy", ShoppingCart],
-              ["products", `Mahsulotlar (${products.length})`, Package],
-              ["orders", `Buyurtmalar (${orders.length})`, ShoppingCart],
-              ["promotions", `Promokodlar (${promotions.length})`, Tag],
-              ["design", "Dizayn & Kontent (CMS)", Palette],
-              ["settings", "Sozlamalar", Settings],
-            ] as const
-          ).map(([id, label, Icon]) => (
+          {tabs
+            .filter(([, , , allowed]) => allowed)
+            .map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
@@ -398,79 +487,27 @@ function AdminPage() {
           </div>
         )}
 
-        {/* ORDERS */}
+        {/* ORDERS & CUSTOMERS */}
         {tab === "orders" && (
-          <div className="mt-6 space-y-4">
-            {orders.length === 0 ? (
-              <p className="border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-                Hozircha buyurtmalar yo'q.
-              </p>
-            ) : (
-              orders.map((order) => (
-                <div key={order.id} className="border border-border bg-card p-5 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-                    <div>
-                      <p className="font-editorial text-xl text-obsidian">{order.order_number}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(order.created_at).toLocaleString()} · {order.source}
-                      </p>
-                    </div>
-                    <select
-                      value={order.status}
-                      onChange={async (e) => {
-                        await updateStatusFn({
-                          data: { id: order.id, status: e.target.value as OrderStatus },
-                        });
-                        toast.success("Holat yangilandi");
-                        await refreshDashboard();
-                      }}
-                      className="border border-obsidian bg-ivory px-3 py-1.5 text-xs font-medium"
-                    >
-                      {ORDER_STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {translations.uz.statuses[st]} / {translations.ru.statuses[st]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="mt-3 grid gap-4 sm:grid-cols-2 text-xs">
-                    <div className="space-y-1">
-                      <p>
-                        <strong>Mijoz:</strong> {order.customer_name} ({order.customer_phone})
-                      </p>
-                      {order.telegram_username && (
-                        <p>
-                          <strong>Telegram:</strong> @{order.telegram_username}
-                        </p>
-                      )}
-                      <p>
-                        <strong>Hudud:</strong> {order.delivery_region} ({order.delivery_method})
-                      </p>
-                      <p>
-                        <strong>Manzil:</strong> {order.delivery_address}
-                      </p>
-                      <p>
-                        <strong>To'lov:</strong> {order.payment_method.toUpperCase()}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      {order.items.map((item) => (
-                        <p key={item.id}>
-                          • {item.product_name_uz}
-                          {item.selected_size ? ` (${item.selected_size})` : ""} × {item.quantity} —{" "}
-                          {formatUZS(item.line_total_uzs)}
-                        </p>
-                      ))}
-                      <p className="pt-2 font-semibold text-obsidian">
-                        Jami: {formatUZS(order.total_uzs)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <AdminOrdersPanel
+            orders={orders}
+            customers={customers}
+            canPayments={can("payments")}
+            onUpdateOrder={async (payload) => {
+              await updateStatusFn({ data: payload });
+              toast.success("Order updated");
+              await refreshDashboard();
+            }}
+            onReviewPayment={async (payload) => {
+              await reviewPaymentFn({ data: payload });
+              toast.success(payload.decision === "approved" ? "Payment approved" : "Payment rejected");
+              await refreshDashboard();
+            }}
+            onViewReceipt={async (orderId) => {
+              const res = await getReceiptUrlFn({ data: { orderId } });
+              return res.url;
+            }}
+          />
         )}
 
         {/* PROMOTIONS */}
@@ -613,122 +650,151 @@ function AdminPage() {
 
         {/* SETTINGS */}
         {tab === "settings" && settings && (
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              await updateSettingsFn({ data: settings });
-              toast.success("Sozlamalar saqlandi");
+          <AdminSettingsPanel
+            settings={settings}
+            canPayments={can("payments")}
+            onChange={setSettings}
+            onSave={async (reauthPassword) => {
+              try {
+                await updateSettingsFn({
+                  data: {
+                    settings,
+                    ...(reauthPassword ? { reauthPassword } : {}),
+                  },
+                });
+                await queryClient.invalidateQueries({ queryKey: ["storefront"] });
+                toast.success("Store settings saved");
+                await refreshDashboard();
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to save settings");
+              }
             }}
-            className="mt-6 max-w-2xl space-y-4 border border-border bg-card p-6 text-xs"
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="uppercase text-muted-foreground">Telefon</label>
-                <input
-                  value={settings.phone}
-                  onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-                  className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="uppercase text-muted-foreground">Instagram URL</label>
-                <input
-                  value={settings.instagram_url}
-                  onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
-                  className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-                />
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label className="uppercase text-muted-foreground">Samarqand kuryer (UZS)</label>
-                <input
-                  type="number"
-                  value={settings.delivery_fees.samarkand_courier ?? ""}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      delivery_fees: {
-                        ...settings.delivery_fees,
-                        samarkand_courier: e.target.value ? Number(e.target.value) : null,
-                      },
-                    })
-                  }
-                  placeholder="Tasdiqlanadi"
-                  className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="uppercase text-muted-foreground">Olib ketish (UZS)</label>
-                <input
-                  type="number"
-                  value={settings.delivery_fees.samarkand_pickup ?? 0}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      delivery_fees: {
-                        ...settings.delivery_fees,
-                        samarkand_pickup: e.target.value ? Number(e.target.value) : 0,
-                      },
-                    })
-                  }
-                  className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="uppercase text-muted-foreground">Viloyatlar (UZS)</label>
-                <input
-                  type="number"
-                  value={settings.delivery_fees.regional_delivery ?? ""}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      delivery_fees: {
-                        ...settings.delivery_fees,
-                        regional_delivery: e.target.value ? Number(e.target.value) : null,
-                      },
-                    })
-                  }
-                  placeholder="Tasdiqlanadi"
-                  className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="uppercase text-muted-foreground">Eski kumush almashtirish (UZ)</label>
-              <textarea
-                rows={2}
-                value={settings.exchange_policy_uz}
-                onChange={(e) => setSettings({ ...settings, exchange_policy_uz: e.target.value })}
-                className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="uppercase text-muted-foreground">Обмен старого серебра (RU)</label>
-              <textarea
-                rows={2}
-                value={settings.exchange_policy_ru}
-                onChange={(e) => setSettings({ ...settings, exchange_policy_ru: e.target.value })}
-                className="mt-1 w-full border border-border bg-ivory px-3 py-2"
-              />
-            </div>
-            <button
-              type="submit"
-              className="bg-obsidian px-6 py-2.5 font-semibold uppercase tracking-wider text-ivory"
-            >
-              Saqlash
-            </button>
-          </form>
+          />
         )}
 
-        {/* FULL SITE CMS & THEME DESIGNER */}
+        {/* VISUAL WEBSITE DESIGN STUDIO */}
         {tab === "design" && settings && (
-          <AdminSiteEditor
-            content={settings.site_content}
-            onChange={(next) => setSettings({ ...settings, site_content: next })}
-            onSave={async () => {
-              await updateSettingsFn({ data: settings });
-              toast.success("Sayt dizayni va matnlari yangilandi!");
+          <AdminDesignStudio
+            draft={draftContent}
+            hasDraft={hasServerDraft}
+            publishedVersion={settings.published_version ?? 1}
+            savedThemes={savedThemes}
+            versions={versions}
+            busy={cmsBusy}
+            onChangeDraft={setDraftContent}
+            onChangeThemes={setSavedThemes}
+            onSaveDraft={async () => {
+              setCmsBusy(true);
+              try {
+                await saveDraftFn({ data: { draft: draftContent, savedThemes } });
+                setHasServerDraft(true);
+                toast.success("Draft saved (not yet public)");
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onDiscardDraft={async () => {
+              setCmsBusy(true);
+              try {
+                await discardDraftFn();
+                await refreshDashboard();
+                toast.success("Unpublished draft discarded");
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onPublish={async (label) => {
+              setCmsBusy(true);
+              try {
+                const res = await publishSiteFn({
+                  data: { content: draftContent, savedThemes, label },
+                });
+                await queryClient.invalidateQueries({ queryKey: ["storefront"] });
+                await refreshDashboard();
+                toast.success(`Published live as v${res.version}`);
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onRestoreVersion={async (versionId) => {
+              setCmsBusy(true);
+              try {
+                const res = await restoreVersionFn({ data: { versionId } });
+                await queryClient.invalidateQueries({ queryKey: ["storefront"] });
+                await refreshDashboard();
+                toast.success(`Restored version (now v${res.version})`);
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+          />
+        )}
+
+        {/* CONTENT & SECTIONS CMS */}
+        {tab === "content" && settings && (
+          <AdminContentEditor
+            draft={draftContent}
+            categories={categories}
+            busy={cmsBusy}
+            onChangeDraft={setDraftContent}
+            onSaveDraft={async () => {
+              setCmsBusy(true);
+              try {
+                await saveDraftFn({ data: { draft: draftContent, savedThemes } });
+                setHasServerDraft(true);
+                toast.success("Content draft saved");
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onPublish={async (label) => {
+              setCmsBusy(true);
+              try {
+                const res = await publishSiteFn({
+                  data: { content: draftContent, savedThemes, label },
+                });
+                await queryClient.invalidateQueries({ queryKey: ["storefront"] });
+                await refreshDashboard();
+                toast.success(`Published live as v${res.version}`);
+              } finally {
+                setCmsBusy(false);
+              }
+            }}
+            onSaveCategory={async (cat) => {
+              await updateCatFn({ data: cat });
+              await queryClient.invalidateQueries({ queryKey: ["storefront"] });
+              toast.success("Category updated");
+              await refreshDashboard();
+            }}
+          />
+        )}
+
+        {/* STAFF & PERMISSIONS / ACTIVITY LOGS / DEVELOPER */}
+        {(tab === "staff" || tab === "logs" || tab === "developer") && settings && (
+          <AdminAccessAndLogs
+            mode={tab}
+            isOwner={isOwner}
+            staffMembers={staffMembers}
+            activityLogs={activityLogs}
+            publishedContent={settings.site_content}
+            publishedVersion={settings.published_version ?? 1}
+            onGrantStaff={async (payload) => {
+              try {
+                await grantStaffFn({ data: payload });
+                toast.success("Staff permissions saved");
+                await refreshDashboard();
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to update staff");
+              }
+            }}
+            onRevokeStaff={async (payload) => {
+              try {
+                await revokeStaffFn({ data: payload });
+                toast.success("Staff access revoked");
+                await refreshDashboard();
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to revoke staff");
+              }
             }}
           />
         )}

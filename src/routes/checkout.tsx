@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Send, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Copy, ExternalLink, Send, ShieldCheck, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { storefrontQueryOptions } from "./index";
 import { useStore } from "@/storefront/StoreContext";
@@ -68,6 +68,8 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("naqd");
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<ConfirmedOrderState | null>(null);
+  const [receiptUploading, setReceiptUploading] = useState(false);
+  const [receiptUploaded, setReceiptUploaded] = useState(false);
 
   useEffect(() => {
     if (telegram.user) {
@@ -90,6 +92,51 @@ function CheckoutPage() {
   }, [isSamarkandCity, deliveryMethod]);
 
   const settings = data.settings;
+  const paymentDetails = settings.payment_details;
+  const clickCode = paymentDetails?.click_transfer_code || "50510053331244194954";
+  const clickLink = paymentDetails?.click_link || "https://my.click.uz/";
+
+  const openClickWithCode = async () => {
+    try {
+      await navigator.clipboard.writeText(clickCode);
+      toast.success(
+        lang === "ru"
+          ? `Код перевода Click скопирован: ${clickCode}`
+          : lang === "en"
+            ? `Click transfer code copied: ${clickCode}`
+            : `Click o'tkazma kodi nusxalandi: ${clickCode}`
+      );
+    } catch {
+      // Clipboard may be blocked in some browsers
+    }
+    window.open(clickLink, "_blank", "noopener,noreferrer");
+  };
+
+  const handleReceiptUpload = async (file: File | undefined) => {
+    if (!file || !confirmed) return;
+    setReceiptUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("orderNumber", confirmed.orderNumber);
+      fd.append("customerPhone", confirmed.customerPhone);
+      fd.append("file", file);
+      const res = await fetch("/api/public/receipt", { method: "POST", body: fd });
+      const body = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) throw new Error(body.error || "Upload failed");
+      setReceiptUploaded(true);
+      toast.success(
+        lang === "ru"
+          ? "Чек об оплате отправлен на проверку!"
+          : lang === "en"
+            ? "Payment receipt uploaded for verification!"
+            : "To'lov cheki tekshiruvga yuborildi!"
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setReceiptUploading(false);
+    }
+  };
   const deliveryDescriptions =
     lang === "ru" ? settings.delivery_descriptions_ru : settings.delivery_descriptions_uz;
   const configuredFee = settings.delivery_fees[deliveryMethod];
@@ -207,6 +254,74 @@ function CheckoutPage() {
             </dl>
 
             <div className="mt-8 flex flex-col gap-3">
+              {confirmed.paymentMethod === "click" && (
+                <div className="border border-gold/50 bg-ivory p-4 text-left text-xs space-y-3">
+                  <p className="font-semibold uppercase tracking-wider text-obsidian">
+                    Click · {paymentDetails?.card_label || "Aloqa Bank **1546"}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 border border-border bg-card px-3 py-2 font-mono text-sm">
+                    <span>{clickCode}</span>
+                    <button
+                      type="button"
+                      onClick={openClickWithCode}
+                      className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-gold"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      {lang === "ru" ? "Копировать" : lang === "en" ? "Copy" : "Nusxalash"}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openClickWithCode}
+                    className="inline-flex w-full items-center justify-center gap-2 bg-gold py-3 text-xs font-semibold tracking-[0.16em] uppercase text-obsidian"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    {lang === "ru"
+                      ? "Открыть Click и скопировать код"
+                      : lang === "en"
+                        ? "Copy Code & Open Click App"
+                        : "Kodni nusxalab Click ilovasini ochish"}
+                  </button>
+                </div>
+              )}
+
+              {(confirmed.paymentMethod === "click" || confirmed.paymentMethod === "payme") && (
+                <div className="border border-border bg-ivory p-4 text-left text-xs">
+                  <p className="font-medium text-obsidian">
+                    {lang === "ru"
+                      ? "Загрузите скриншот / чек оплаты для быстрого подтверждения:"
+                      : lang === "en"
+                        ? "Upload your payment receipt screenshot for owner verification:"
+                        : "Tezkor tasdiqlash uchun to'lov chekini yuklang:"}
+                  </p>
+                  {receiptUploaded ? (
+                    <p className="mt-2 font-semibold text-emerald-700">
+                      ✓ {lang === "ru" ? "Чек получен — ожидает проверки" : lang === "en" ? "Receipt received — pending review" : "Chek qabul qilindi — tekshirilmoqda"}
+                    </p>
+                  ) : (
+                    <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 border border-obsidian px-4 py-2 text-xs font-medium uppercase text-obsidian hover:bg-obsidian hover:text-ivory">
+                      <Upload className="h-3.5 w-3.5" />
+                      {receiptUploading
+                        ? "..."
+                        : lang === "ru"
+                          ? "Загрузить чек"
+                          : lang === "en"
+                            ? "Upload Receipt"
+                            : "Chek yuklash"}
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        className="hidden"
+                        onChange={(e) => {
+                          void handleReceiptUpload(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+
               <a
                 href={buildTelegramOrderLink(settings.telegram_contact, tgMessage)}
                 target="_blank"

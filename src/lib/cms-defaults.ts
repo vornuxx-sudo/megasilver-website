@@ -1,12 +1,154 @@
-import type { Category, Language, Product, SiteContent } from "./types";
+import type {
+  Category,
+  HomeSectionConfig,
+  Language,
+  PaymentDetails,
+  Product,
+  SavedThemePreset,
+  SiteContent,
+  SiteTheme,
+  StaffPermissions,
+} from "./types";
+
+export const DEFAULT_THEME: Required<SiteTheme> = {
+  obsidian: "#0A0A0C",
+  charcoal: "#151518",
+  ivory: "#F7F5F0",
+  cardBg: "#FCFBF8",
+  gold: "#C6A66B",
+  textPrimary: "#0A0A0C",
+  textSecondary: "#6B6B73",
+  borderColor: "#DFDBD2",
+  buttonBg: "#0A0A0C",
+  buttonText: "#F7F5F0",
+  buttonHover: "#C6A66B",
+  headingFont: "Cormorant Garamond",
+  bodyFont: "Manrope",
+  headingScale: "standard",
+  bodySize: "15px",
+  headingWeight: "400",
+  borderRadius: "0px",
+  cardShadow: "none",
+  sectionSpacing: "standard",
+  containerWidth: "1280px",
+};
+
+export const BUILTIN_THEME_PRESETS: SavedThemePreset[] = [
+  {
+    id: "preset-luxury",
+    name: "Original Luxury (Obsidian & Ivory)",
+    mode: "luxury",
+    theme: DEFAULT_THEME,
+  },
+  {
+    id: "preset-dark",
+    name: "Midnight Noir (Dark)",
+    mode: "dark",
+    theme: {
+      ...DEFAULT_THEME,
+      obsidian: "#070709",
+      charcoal: "#141418",
+      ivory: "#101014",
+      cardBg: "#18181E",
+      gold: "#D4B375",
+      textPrimary: "#F5F2EA",
+      textSecondary: "#A2A2AD",
+      borderColor: "#2A2A34",
+      buttonBg: "#D4B375",
+      buttonText: "#0A0A0C",
+      buttonHover: "#E5C992",
+    },
+  },
+  {
+    id: "preset-light",
+    name: "Alabaster Gallery (Light)",
+    mode: "light",
+    theme: {
+      ...DEFAULT_THEME,
+      obsidian: "#1E1E24",
+      charcoal: "#2C2C34",
+      ivory: "#FFFFFF",
+      cardBg: "#F8F7F4",
+      gold: "#A88446",
+      textPrimary: "#1A1A1E",
+      textSecondary: "#5E5E68",
+      borderColor: "#E6E4DE",
+      buttonBg: "#1E1E24",
+      buttonText: "#FFFFFF",
+      buttonHover: "#A88446",
+      borderRadius: "4px",
+      cardShadow: "subtle",
+    },
+  },
+];
+
+export const DEFAULT_SECTIONS: HomeSectionConfig[] = [
+  { id: "hero", visible: true },
+  { id: "collections", visible: true },
+  { id: "new_arrivals", visible: true },
+  { id: "editorial", visible: true },
+  { id: "best_sellers", visible: true },
+  { id: "why_choose", visible: true },
+  { id: "authenticity_care", visible: true },
+  { id: "instagram", visible: true },
+  { id: "faq", visible: true },
+  { id: "location_contact", visible: true },
+];
+
+export const DEFAULT_PAYMENT_DETAILS: PaymentDetails = {
+  card_number: "",
+  card_holder: "Mega Silver | SEREBRO 925",
+  card_label: "Aloqa Bank **1546",
+  click_link: "https://my.click.uz/",
+  click_transfer_code: "50510053331244194954",
+  payme_note: "Payme orqali to'lov menejer tasdig'idan so'ng amalga oshiriladi.",
+  currency_display: "so'm",
+};
+
+export const FULL_OWNER_PERMISSIONS: StaffPermissions = {
+  products: true,
+  orders: true,
+  customers: true,
+  payments: true,
+  promotions: true,
+  design: true,
+  content: true,
+  settings: true,
+  staff: true,
+  logs: true,
+  developer_tools: true,
+};
+
+export const DEFAULT_ADMIN_PERMISSIONS: StaffPermissions = {
+  products: true,
+  orders: true,
+  customers: true,
+  payments: false,
+  promotions: true,
+  design: false,
+  content: true,
+  settings: false,
+  staff: false,
+  logs: false,
+  developer_tools: false,
+};
+
+export const DEFAULT_DEVELOPER_PERMISSIONS: StaffPermissions = {
+  products: false,
+  orders: false,
+  customers: false,
+  payments: false,
+  promotions: false,
+  design: true,
+  content: false,
+  settings: false,
+  staff: false,
+  logs: true,
+  developer_tools: true,
+};
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
-  theme: {
-    obsidian: "#0A0A0C",
-    charcoal: "#151518",
-    ivory: "#F7F5F0",
-    gold: "#C6A66B",
-  },
+  theme: DEFAULT_THEME,
   images: {
     heroUrl: "",
     editorialUrl: "",
@@ -37,6 +179,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       ru: "Смотреть коллекцию",
       en: "Explore Collection",
     },
+    heroCtaHref: "/catalog",
     editorialTitle: {
       uz: "Har bir detal — nafislik va soddalik uyg'unligi",
       ru: "В каждой детали — гармония утонченности и формы",
@@ -47,7 +190,41 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       ru: "Каждое украшение коллекции Mega Silver отобрано для повседневного комфорта и особых торжественных моментов.",
       en: "Every piece in the Mega Silver collection is curated for effortless daily wear and timeless occasions.",
     },
+    navHome: { uz: "Bosh sahifa", ru: "Главная", en: "Home" },
+    navCatalog: { uz: "Katalog", ru: "Каталог", en: "Catalog" },
+    navWishlist: { uz: "Tanlanganlar", ru: "Избранное", en: "Wishlist" },
+    collectionsTitle: { uz: "Kolleksiyalar", ru: "Коллекции", en: "Featured Collections" },
+    newArrivalsTitle: { uz: "Yangi kelganlar", ru: "Новинки", en: "New Arrivals" },
+    bestSellersTitle: { uz: "Eng ko'p sotilganlar", ru: "Хиты продаж", en: "Best Sellers" },
+    aboutTitle: { uz: "925 Serebro — Haqiqiylik", ru: "Серебро 925 — Подлинность", en: "925 Sterling Silver Authenticity" },
+    aboutBody: {
+      uz: "925 probali kumush — 92,5% sof kumushdan iborat. XRF tahlili va kislota testi orqali tekshiriladi.",
+      ru: "Серебро 925 пробы состоит из 92,5% чистого серебра и проходит XRF-анализ и кислотный тест.",
+      en: "925 sterling silver contains 92.5% pure silver and is verified with hallmarking, XRF analysis, and specialist testing.",
+    },
+    careTitle: { uz: "Taqinchoq parvarishi", ru: "Уход за украшениями", en: "Jewelry Care" },
+    careBody: {
+      uz: "Parfyum va kimyoviy vositalardan saqlang, yumshoq mato bilan arting va alohida qutida saqlang.",
+      ru: "Избегайте парфюма и бытовой химии, протирайте мягкой тканью и храните в отдельном футляре.",
+      en: "Keep away from perfumes and harsh chemicals, polish gently with a soft cloth, and store separately.",
+    },
+    deliveryInfo: {
+      uz: "Samarqand shahrida kuryer yoki butikdan olib ketish, O'zbekistonning barcha viloyatlariga yetkazib berish.",
+      ru: "Курьерская доставка и самовывоз в Самарканде, доставка во все регионы Узбекистана.",
+      en: "Samarkand courier delivery or boutique pickup, plus nationwide delivery across Uzbekistan.",
+    },
+    returnPolicy: {
+      uz: "Eski 925 kumushingizni joriy bozor narxida almashtirish yoki sotish imkoniyati mavjud.",
+      ru: "Вы можете обменять или продать старое серебро 925 по текущему рыночному курсу.",
+      en: "Trade in or sell your existing 925 silver at current market value toward any new piece.",
+    },
+    footerTagline: {
+      uz: "Samarqanddagi 925 probali kumush va oltin rangli nafis taqinchoqlar butigi.",
+      ru: "Бутик украшений из серебра 925 пробы и золотого оттенка в Самарканде.",
+      en: "925 sterling silver and gold-tone fine jewelry boutique in Samarkand, Uzbekistan.",
+    },
   },
+  sections: DEFAULT_SECTIONS,
   contacts: {
     ownerName: "Begzod Jumaev",
     phonePrimary: "+998 97 612 77 72",
@@ -127,8 +304,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
 
 export function mergeSiteContent(raw: unknown): SiteContent {
   const partial = (raw && typeof raw === "object" ? raw : {}) as Partial<SiteContent>;
+  const mergedSections =
+    Array.isArray(partial.sections) && partial.sections.length > 0
+      ? [
+          ...partial.sections.filter((s) => DEFAULT_SECTIONS.some((d) => d.id === s.id)),
+          ...DEFAULT_SECTIONS.filter((d) => !partial.sections!.some((s) => s.id === d.id)),
+        ]
+      : DEFAULT_SECTIONS;
+
   return {
-    theme: { ...DEFAULT_SITE_CONTENT.theme, ...(partial.theme ?? {}) },
+    theme: { ...DEFAULT_THEME, ...(partial.theme ?? {}) },
     images: { ...DEFAULT_SITE_CONTENT.images, ...(partial.images ?? {}) },
     captions: {
       announcement: {
@@ -151,6 +336,7 @@ export function mergeSiteContent(raw: unknown): SiteContent {
         ...DEFAULT_SITE_CONTENT.captions.heroCta,
         ...(partial.captions?.heroCta ?? {}),
       },
+      heroCtaHref: partial.captions?.heroCtaHref || DEFAULT_SITE_CONTENT.captions.heroCtaHref,
       editorialTitle: {
         ...DEFAULT_SITE_CONTENT.captions.editorialTitle,
         ...(partial.captions?.editorialTitle ?? {}),
@@ -159,7 +345,33 @@ export function mergeSiteContent(raw: unknown): SiteContent {
         ...DEFAULT_SITE_CONTENT.captions.editorialBody,
         ...(partial.captions?.editorialBody ?? {}),
       },
+      navHome: { ...DEFAULT_SITE_CONTENT.captions.navHome, ...(partial.captions?.navHome ?? {}) },
+      navCatalog: { ...DEFAULT_SITE_CONTENT.captions.navCatalog, ...(partial.captions?.navCatalog ?? {}) },
+      navWishlist: { ...DEFAULT_SITE_CONTENT.captions.navWishlist, ...(partial.captions?.navWishlist ?? {}) },
+      collectionsTitle: {
+        ...DEFAULT_SITE_CONTENT.captions.collectionsTitle,
+        ...(partial.captions?.collectionsTitle ?? {}),
+      },
+      newArrivalsTitle: {
+        ...DEFAULT_SITE_CONTENT.captions.newArrivalsTitle,
+        ...(partial.captions?.newArrivalsTitle ?? {}),
+      },
+      bestSellersTitle: {
+        ...DEFAULT_SITE_CONTENT.captions.bestSellersTitle,
+        ...(partial.captions?.bestSellersTitle ?? {}),
+      },
+      aboutTitle: { ...DEFAULT_SITE_CONTENT.captions.aboutTitle, ...(partial.captions?.aboutTitle ?? {}) },
+      aboutBody: { ...DEFAULT_SITE_CONTENT.captions.aboutBody, ...(partial.captions?.aboutBody ?? {}) },
+      careTitle: { ...DEFAULT_SITE_CONTENT.captions.careTitle, ...(partial.captions?.careTitle ?? {}) },
+      careBody: { ...DEFAULT_SITE_CONTENT.captions.careBody, ...(partial.captions?.careBody ?? {}) },
+      deliveryInfo: { ...DEFAULT_SITE_CONTENT.captions.deliveryInfo, ...(partial.captions?.deliveryInfo ?? {}) },
+      returnPolicy: { ...DEFAULT_SITE_CONTENT.captions.returnPolicy, ...(partial.captions?.returnPolicy ?? {}) },
+      footerTagline: {
+        ...DEFAULT_SITE_CONTENT.captions.footerTagline,
+        ...(partial.captions?.footerTagline ?? {}),
+      },
     },
+    sections: mergedSections,
     contacts: {
       ...DEFAULT_SITE_CONTENT.contacts,
       ...(partial.contacts ?? {}),
@@ -170,6 +382,11 @@ export function mergeSiteContent(raw: unknown): SiteContent {
     },
     faqs: Array.isArray(partial.faqs) && partial.faqs.length > 0 ? partial.faqs : DEFAULT_SITE_CONTENT.faqs,
   };
+}
+
+export function mergePaymentDetails(raw: unknown): PaymentDetails {
+  const partial = (raw && typeof raw === "object" ? raw : {}) as Partial<PaymentDetails>;
+  return { ...DEFAULT_PAYMENT_DETAILS, ...partial };
 }
 
 export function getLocalizedProductName(

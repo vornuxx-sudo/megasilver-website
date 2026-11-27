@@ -81,6 +81,15 @@
 
 :root {
   --radius: 0.25rem;
+  --btn-bg: oklch(0.145 0.006 285);
+  --btn-text: oklch(0.969 0.007 85);
+  --btn-hover: oklch(0.735 0.085 78);
+  --heading-scale: 1;
+  --body-size: 15px;
+  --heading-weight: 400;
+  --card-shadow: none;
+  --section-py: 5rem;
+  --container-max: 1280px;
   --obsidian: oklch(0.145 0.006 285);
   --charcoal: oklch(0.195 0.007 285);
   --ivory: oklch(0.969 0.007 85);
@@ -165,12 +174,14 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: var(--body-size);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
+    font-weight: var(--heading-weight);
   }
 }
 
@@ -212,7 +223,32 @@
 
 .section-ivory {
   background-color: var(--ivory);
-  color: var(--obsidian);
+  color: var(--foreground);
+}
+
+.store-container {
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+.store-section {
+  padding-block: var(--section-py);
+}
+
+.store-card {
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+
+.store-btn-primary {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border-radius: var(--radius);
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.store-btn-primary:hover {
+  background-color: var(--btn-hover);
 }
 
 .safe-bottom {

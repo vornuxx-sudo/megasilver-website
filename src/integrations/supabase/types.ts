@@ -14,6 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity_logs: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_id: string
+          actor_role: string
+          created_at: string
+          details: Json
+          entity_id: string | null
+          entity_type: string
+          id: string
+        }
+        Insert: {
+          action: string
+          actor_email: string
+          actor_id: string
+          actor_role: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_id?: string
+          actor_role?: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      admin_members: {
+        Row: {
+          created_at: string
+          email: string
+          granted_by: string | null
+          permissions: Json
+          role_level: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          granted_by?: string | null
+          permissions?: Json
+          role_level: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          granted_by?: string | null
+          permissions?: Json
+          role_level?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      auth_rate_limits: {
+        Row: {
+          attempts: number
+          identifier: string
+          locked_until: string | null
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          identifier: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          identifier?: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -139,11 +226,16 @@ export type Database = {
           delivery_method: string
           delivery_region: string
           discount_uzs: number
+          estimated_delivery_at: string | null
           id: string
           idempotency_key: string | null
           instructions: string | null
           order_number: string
           payment_method: string
+          payment_receipt_path: string | null
+          payment_rejection_reason: string | null
+          payment_reviewed_at: string | null
+          payment_reviewed_by: string | null
           payment_status: string
           promo_code: string | null
           source: string
@@ -154,6 +246,7 @@ export type Database = {
           telegram_username: string | null
           total_uzs: number
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -165,11 +258,16 @@ export type Database = {
           delivery_method: string
           delivery_region: string
           discount_uzs?: number
+          estimated_delivery_at?: string | null
           id?: string
           idempotency_key?: string | null
           instructions?: string | null
           order_number: string
           payment_method: string
+          payment_receipt_path?: string | null
+          payment_rejection_reason?: string | null
+          payment_reviewed_at?: string | null
+          payment_reviewed_by?: string | null
           payment_status?: string
           promo_code?: string | null
           source?: string
@@ -180,6 +278,7 @@ export type Database = {
           telegram_username?: string | null
           total_uzs: number
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -191,11 +290,16 @@ export type Database = {
           delivery_method?: string
           delivery_region?: string
           discount_uzs?: number
+          estimated_delivery_at?: string | null
           id?: string
           idempotency_key?: string | null
           instructions?: string | null
           order_number?: string
           payment_method?: string
+          payment_receipt_path?: string | null
+          payment_rejection_reason?: string | null
+          payment_reviewed_at?: string | null
+          payment_reviewed_by?: string | null
           payment_status?: string
           promo_code?: string | null
           source?: string
@@ -206,6 +310,7 @@ export type Database = {
           telegram_username?: string | null
           total_uzs?: number
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -430,6 +535,39 @@ export type Database = {
         }
         Relationships: []
       }
+      site_versions: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          published_by: string | null
+          published_by_email: string | null
+          settings_snapshot: Json
+          site_content: Json
+          version_number: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          published_by?: string | null
+          published_by_email?: string | null
+          settings_snapshot?: Json
+          site_content: Json
+          version_number: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          published_by?: string | null
+          published_by_email?: string | null
+          settings_snapshot?: Json
+          site_content?: Json
+          version_number?: number
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           brand_name: string
@@ -438,13 +576,17 @@ export type Database = {
           delivery_descriptions_ru: Json
           delivery_descriptions_uz: Json
           delivery_fees: Json
+          draft_site_content: Json | null
           exchange_policy_ru: string
           exchange_policy_uz: string
           id: number
           instagram_handle: string
           instagram_url: string
+          payment_details: Json
           payment_options: Json
           phone: string
+          published_version: number
+          saved_themes: Json
           site_content: Json
           telegram_contact: string
           updated_at: string
@@ -456,13 +598,17 @@ export type Database = {
           delivery_descriptions_ru?: Json
           delivery_descriptions_uz?: Json
           delivery_fees?: Json
+          draft_site_content?: Json | null
           exchange_policy_ru?: string
           exchange_policy_uz?: string
           id?: number
           instagram_handle?: string
           instagram_url?: string
+          payment_details?: Json
           payment_options?: Json
           phone?: string
+          published_version?: number
+          saved_themes?: Json
           site_content?: Json
           telegram_contact?: string
           updated_at?: string
@@ -474,13 +620,17 @@ export type Database = {
           delivery_descriptions_ru?: Json
           delivery_descriptions_uz?: Json
           delivery_fees?: Json
+          draft_site_content?: Json | null
           exchange_policy_ru?: string
           exchange_policy_uz?: string
           id?: number
           instagram_handle?: string
           instagram_url?: string
+          payment_details?: Json
           payment_options?: Json
           phone?: string
+          published_version?: number
+          saved_themes?: Json
           site_content?: Json
           telegram_contact?: string
           updated_at?: string
@@ -520,6 +670,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_owner: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

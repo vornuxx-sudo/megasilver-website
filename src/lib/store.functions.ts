@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import type {
   AppliedPromo,
@@ -10,6 +12,9 @@ import type {
   DeliveryMethod,
   Language,
   MetalType,
+  OrderItemRecord,
+  OrderRecord,
+  OrderStatus,
   PaymentMethod,
   PaymentOptions,
   Product,
@@ -17,7 +22,12 @@ import type {
   StoreSettings,
 } from "./types";
 import { formatUZS, isValidUzbekPhone, normalizeUzbekPhone } from "./format";
-import { DEFAULT_SITE_CONTENT, mergeSiteContent } from "./cms-defaults";
+import {
+  DEFAULT_PAYMENT_DETAILS,
+  DEFAULT_SITE_CONTENT,
+  mergePaymentDetails,
+  mergeSiteContent,
+} from "./cms-defaults";
 
 function createPublicSupabase() {
   const url = process.env["SUPABASE_URL"]!;
@@ -67,6 +77,8 @@ const DEFAULT_SETTINGS: StoreSettings = {
   exchange_policy_ru:
     "Вы можете обменять старые украшения из серебра 925 пробы на изделия из нашей новой коллекции.",
   site_content: DEFAULT_SITE_CONTENT,
+  payment_details: DEFAULT_PAYMENT_DETAILS,
+  published_version: 1,
 };
 
 function mapProduct(
@@ -130,6 +142,8 @@ function mapSettings(
     exchange_policy_uz: row.exchange_policy_uz,
     exchange_policy_ru: row.exchange_policy_ru,
     site_content: mergeSiteContent(row.site_content),
+    payment_details: mergePaymentDetails(row.payment_details),
+    published_version: row.published_version ?? 1,
   };
 }
 
@@ -355,6 +369,21 @@ export const placeOrder = createServerFn({ method: "POST" })
     const normalizedPhone = normalizeUzbekPhone(data.customerPhone);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Derive customer account user_id strictly from verified Authorization bearer token when present
+    let verifiedUserId: string | null = null;
+    const authHeader = getRequestHeader("authorization");
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.slice(7).trim();
+      if (token && token.split(".").length === 3) {
+        const authClient = createPublicSupabase();
+        const { data: userData, error: authErr } = await authClient.auth.getUser(token);
+        if (authErr || !userData?.user) {
+          throw new Error("Invalid session token — please sign in again.");
+        }
+        verifiedUserId = userData.user.id;
+      }
+    }
+
     // 1. Idempotency check to prevent duplicate submissions
     const { data: existingOrder } = await supabaseAdmin
       .from("orders")
@@ -531,6 +560,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         order_number: orderNumber,
         idempotency_key: data.idempotencyKey,
         customer_id: customer?.id ?? null,
+        user_id: verifiedUserId,
         customer_name: data.customerName,
         customer_phone: normalizedPhone,
         telegram_username: cleanTgUsername,
@@ -629,4 +659,120 @@ export const placeOrder = createServerFn({ method: "POST" })
       telegramNotified,
       createdAt: order.created_at,
     };
+  });
+
+export const getMyOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<OrderRecord[]> => {
+    const { data: ordersData, error } = await context.supabase
+      .from("orders")
+      .select("*")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error(error.message);
+
+    const orderIds = (ordersData ?? []).map((o) => o.id);
+    const itemsRes =
+      orderIds.length > 0
+        ? await context.supabase.from("order_items").select("*").in("order_id", orderIds)
+        : { data: [] };
+
+    const byOrder = new Map<string, OrderItemRecord[]>();
+    for (const it of itemsRes.data ?? []) {
+      const list = byOrder.get(it.order_id) ?? [];
+      list.push({
+        id: it.id,
+        order_id: it.order_id,
+        product_id: it.product_id,
+        product_name_uz: it.product_name_uz,
+        product_name_ru: it.product_name_ru,
+        product_image: it.product_image,
+        selected_size: it.selected_size,
+        unit_price_uzs: Number(it.unit_price_uzs),
+        quantity: it.quantity,
+        line_total_uzs: Number(it.line_total_uzs),
+      });
+      byOrder.set(it.order_id, list);
+    }
+
+    return (ordersData ?? []).map((o) => ({
+      id: o.id,
+      order_number: o.order_number,
+      user_id: o.user_id,
+      customer_name: o.customer_name,
+      customer_phone: o.customer_phone,
+      telegram_username: o.telegram_username,
+      delivery_region: o.delivery_region,
+      delivery_method: o.delivery_method as DeliveryMethod,
+      delivery_address: o.delivery_address,
+      delivery_fee_uzs: Number(o.delivery_fee_uzs),
+      instructions: o.instructions,
+      payment_method: o.payment_method as PaymentMethod,
+      payment_status: o.payment_status,
+      payment_receipt_path: o.payment_receipt_path,
+      payment_reviewed_by: o.payment_reviewed_by,
+      payment_reviewed_at: o.payment_reviewed_at,
+      payment_rejection_reason: o.payment_rejection_reason,
+      estimated_delivery_at: o.estimated_delivery_at,
+      promo_code: o.promo_code,
+      subtotal_uzs: Number(o.subtotal_uzs),
+      discount_uzs: Number(o.discount_uzs),
+      total_uzs: Number(o.total_uzs),
+      status: o.status as OrderStatus,
+      source: o.source as "web" | "telegram_mini_app",
+      telegram_notified: o.telegram_notified,
+      created_at: o.created_at,
+      items: byOrder.get(o.id) ?? [],
+    }));
+  });
+
+const rateLimitSchema = z.object({
+  email: z.string().trim().email().max(160),
+  outcome: z.enum(["check", "fail", "success"]),
+});
+
+export const trackLoginRateLimit = createServerFn({ method: "POST" })
+  .inputValidator((input: z.infer<typeof rateLimitSchema>) => rateLimitSchema.parse(input))
+  .handler(async ({ data }): Promise<{ allowed: boolean; retryAfterSeconds: number }> => {
+    const identifier = `login:${data.email.toLowerCase()}`;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const now = Date.now();
+
+    const { data: row } = await supabaseAdmin
+      .from("auth_rate_limits")
+      .select("*")
+      .eq("identifier", identifier)
+      .maybeSingle();
+
+    if (data.outcome === "success") {
+      if (row) {
+        await supabaseAdmin.from("auth_rate_limits").delete().eq("identifier", identifier);
+      }
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
+
+    if (row?.locked_until) {
+      const lockMs = new Date(row.locked_until).getTime();
+      if (lockMs > now) {
+        return { allowed: false, retryAfterSeconds: Math.ceil((lockMs - now) / 1000) };
+      }
+    }
+
+    if (data.outcome === "check") {
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
+
+    const nextAttempts = (row?.attempts ?? 0) + 1;
+    const shouldLock = nextAttempts >= 5;
+    const lockedUntil = shouldLock ? new Date(now + 10 * 60 * 1000).toISOString() : null;
+
+    await supabaseAdmin.from("auth_rate_limits").upsert({
+      identifier,
+      attempts: shouldLock ? 0 : nextAttempts,
+      locked_until: lockedUntil,
+      updated_at: new Date().toISOString(),
+    });
+
+    return { allowed: !shouldLock, retryAfterSeconds: shouldLock ? 600 : 0 };
   });

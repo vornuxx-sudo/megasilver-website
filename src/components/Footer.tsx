@@ -1,24 +1,34 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Instagram, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
+import { getStorefrontData } from "@/lib/store.functions";
 
 export function Footer() {
   const { lang } = useStore();
   const copy = t(lang);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { data: storeData } = useQuery({
+    queryKey: ["storefront"],
+    queryFn: () => getStorefrontData(),
+    staleTime: 30_000,
+  });
+  const cms = storeData?.settings?.site_content;
 
   if (pathname.startsWith("/admin")) return null;
 
   return (
     <footer className="section-obsidian border-t border-ivory/10 pb-24 pt-16 md:pb-12">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+      <div className="store-container px-4 sm:px-6">
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-editorial text-3xl tracking-[0.16em] text-ivory">MEGA SILVER</p>
+            <p className="font-editorial text-3xl tracking-[0.16em] text-ivory">
+              {storeData?.settings.brand_name?.split("|")[0]?.trim() || "MEGA SILVER"}
+            </p>
             <p className="mt-1 text-xs tracking-[0.28em] text-gold uppercase">SEREBRO 925</p>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-silver/80">
-              {copy.footer.tagline}
+              {cms?.captions?.footerTagline?.[lang] || copy.footer.tagline}
             </p>
           </div>
 
@@ -43,8 +53,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/admin" className="transition-colors hover:text-ivory">
-                  {copy.nav.admin}
+                <Link to="/account" className="transition-colors hover:text-ivory">
+                  {lang === "ru" ? "Личный кабинет" : lang === "en" ? "Account & Orders" : "Shaxsiy hisob"}
                 </Link>
               </li>
             </ul>

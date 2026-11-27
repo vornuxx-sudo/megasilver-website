@@ -6,6 +6,11 @@ import {
   isValidUzbekPhone,
   normalizeUzbekPhone,
 } from "@/lib/format";
+import {
+  BUILTIN_THEME_PRESETS,
+  mergePaymentDetails,
+  mergeSiteContent,
+} from "@/lib/cms-defaults";
 
 describe("Mega Silver Uzbekistan commerce rules", () => {
   it("formats UZS prices consistently in Uzbek and Russian", () => {
@@ -31,5 +36,15 @@ describe("Mega Silver Uzbekistan commerce rules", () => {
   it("encodes Telegram fallback deep links safely", () => {
     const url = buildTelegramOrderLink("@mega_silver_uz", "Buyurtma MS-261127-1234");
     expect(url).toBe("https://t.me/mega_silver_uz?text=Buyurtma%20MS-261127-1234");
+  });
+
+  it("preserves Click transfer code default and merges custom theme & section defaults", () => {
+    const pay = mergePaymentDetails({});
+    expect(pay.click_transfer_code).toBe("50510053331244194954");
+    expect(BUILTIN_THEME_PRESETS.map((p) => p.mode)).toEqual(["luxury", "dark", "light"]);
+    const cms = mergeSiteContent({ theme: { gold: "#D4AF37" } });
+    expect(cms.theme.gold).toBe("#D4AF37");
+    expect(cms.theme.headingFont).toBe("Cormorant Garamond");
+    expect(cms.sections.length).toBe(10);
   });
 });

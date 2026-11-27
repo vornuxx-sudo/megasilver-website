@@ -105,10 +105,60 @@ export interface SiteTheme {
   charcoal: string;
   ivory: string;
   gold: string;
+  cardBg?: string;
+  textPrimary?: string;
+  textSecondary?: string;
+  borderColor?: string;
+  buttonBg?: string;
+  buttonText?: string;
+  buttonHover?: string;
+  headingFont?: string;
+  bodyFont?: string;
+  headingScale?: "compact" | "standard" | "grand";
+  bodySize?: "14px" | "15px" | "16px" | "17px";
+  headingWeight?: "400" | "500" | "600" | "700";
+  borderRadius?: "0px" | "4px" | "8px" | "14px";
+  cardShadow?: "none" | "subtle" | "elevated";
+  sectionSpacing?: "compact" | "standard" | "generous";
+  containerWidth?: "1140px" | "1280px" | "1440px";
+}
+
+export interface SavedThemePreset {
+  id: string;
+  name: string;
+  mode: "luxury" | "dark" | "light" | "custom";
+  theme: Required<SiteTheme>;
+}
+
+export type HomeSectionId =
+  | "hero"
+  | "collections"
+  | "new_arrivals"
+  | "editorial"
+  | "best_sellers"
+  | "why_choose"
+  | "authenticity_care"
+  | "instagram"
+  | "faq"
+  | "location_contact";
+
+export interface HomeSectionConfig {
+  id: HomeSectionId;
+  visible: boolean;
+}
+
+export interface PaymentDetails {
+  card_number: string;
+  card_holder: string;
+  card_label: string;
+  click_link: string;
+  click_transfer_code: string;
+  payme_note: string;
+  currency_display: string;
 }
 
 export interface SiteContent {
-  theme: SiteTheme;
+  theme: Required<SiteTheme>;
   images: {
     heroUrl: string;
     editorialUrl: string;
@@ -119,9 +169,24 @@ export interface SiteContent {
     heroHeadline: TrilingualText;
     heroSubheadline: TrilingualText;
     heroCta: TrilingualText;
+    heroCtaHref: string;
     editorialTitle: TrilingualText;
     editorialBody: TrilingualText;
+    navHome: TrilingualText;
+    navCatalog: TrilingualText;
+    navWishlist: TrilingualText;
+    collectionsTitle: TrilingualText;
+    newArrivalsTitle: TrilingualText;
+    bestSellersTitle: TrilingualText;
+    aboutTitle: TrilingualText;
+    aboutBody: TrilingualText;
+    careTitle: TrilingualText;
+    careBody: TrilingualText;
+    deliveryInfo: TrilingualText;
+    returnPolicy: TrilingualText;
+    footerTagline: TrilingualText;
   };
+  sections: HomeSectionConfig[];
   contacts: {
     ownerName: string;
     phonePrimary: string;
@@ -156,6 +221,10 @@ export interface StoreSettings {
   exchange_policy_uz: string;
   exchange_policy_ru: string;
   site_content: SiteContent;
+  draft_site_content?: SiteContent | null;
+  saved_themes?: SavedThemePreset[];
+  payment_details?: PaymentDetails;
+  published_version?: number;
 }
 
 export interface CartItem {
@@ -192,6 +261,7 @@ export interface OrderItemRecord {
 export interface OrderRecord {
   id: string;
   order_number: string;
+  user_id?: string | null;
   customer_name: string;
   customer_phone: string;
   telegram_username: string | null;
@@ -202,6 +272,11 @@ export interface OrderRecord {
   instructions: string | null;
   payment_method: PaymentMethod;
   payment_status: string;
+  payment_receipt_path?: string | null;
+  payment_reviewed_by?: string | null;
+  payment_reviewed_at?: string | null;
+  payment_rejection_reason?: string | null;
+  estimated_delivery_at?: string | null;
   promo_code: string | null;
   subtotal_uzs: number;
   discount_uzs: number;
@@ -211,6 +286,59 @@ export interface OrderRecord {
   telegram_notified: boolean;
   created_at: string;
   items: OrderItemRecord[];
+}
+
+export type StaffRoleLevel = "owner" | "admin" | "developer";
+
+export interface StaffPermissions {
+  products: boolean;
+  orders: boolean;
+  customers: boolean;
+  payments: boolean;
+  promotions: boolean;
+  design: boolean;
+  content: boolean;
+  settings: boolean;
+  staff: boolean;
+  logs: boolean;
+  developer_tools: boolean;
+}
+
+export interface AdminMemberRecord {
+  user_id: string;
+  email: string;
+  role_level: StaffRoleLevel;
+  permissions: StaffPermissions;
+  created_at: string;
+}
+
+export interface ActivityLogRecord {
+  id: string;
+  actor_email: string;
+  actor_role: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: string;
+  created_at: string;
+}
+
+export interface SiteVersionRecord {
+  id: string;
+  version_number: number;
+  label: string;
+  site_content: SiteContent;
+  published_by_email: string | null;
+  created_at: string;
+}
+
+export interface CustomerSummary {
+  phone: string;
+  full_name: string;
+  telegram_username: string | null;
+  order_count: number;
+  total_spent_uzs: number;
+  last_order_at: string;
 }
 
 export interface PromotionRecord {
