@@ -1,0 +1,512 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, Send, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { storefrontQueryOptions } from "./index";
+import { useStore } from "@/storefront/StoreContext";
+import { t } from "@/locales/translations";
+import {
+  UZBEKISTAN_DESTINATIONS,
+  buildTelegramOrderLink,
+  formatUZS,
+  isValidUzbekPhone,
+} from "@/lib/format";
+import { placeOrder } from "@/lib/store.functions";
+import type { DeliveryMethod, PaymentMethod } from "@/lib/types";
+
+export const Route = createFileRoute("/checkout")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQueryOptions),
+  head: () => ({
+    meta: [
+      { title: "Buyurtma berish | Mega Silver — SEREBRO 925" },
+      { name: "description", content: "Complete your Mega Silver 925 jewelry order across Uzbekistan." },
+      { property: "og:title", content: "Buyurtma berish | Mega Silver — SEREBRO 925" },
+      { property: "og:description", content: "Secure checkout with delivery across Uzbekistan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: CheckoutPage,
+});
+
+interface ConfirmedOrderState {
+  orderNumber: string;
+  subtotalUzs: number;
+  discountUzs: number;
+  deliveryFeeUzs: number;
+  totalUzs: number;
+  deliveryMethod: DeliveryMethod;
+  paymentMethod: PaymentMethod;
+  telegramNotified: boolean;
+  regionLabel: string;
+  customerName: string;
+  customerPhone: string;
+}
+
+function CheckoutPage() {
+  const { data } = useSuspenseQuery(storefrontQueryOptions);
+  const { lang, cart, subtotalUzs, appliedPromo, clearCart, telegram } = useStore();
+  const copy = t(lang);
+  const submitOrder = useServerFn(placeOrder);
+
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("+998 ");
+  const [tgUsername, setTgUsername] = useState("");
+  const [regionId, setRegionId] = useState("samarkand_city");
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("samarkand_courier");
+  const [address, setAddress] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("naqd");
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmed, setConfirmed] = useState<ConfirmedOrderState | null>(null);
+
+  useEffect(() => {
+    if (telegram.user) {
+      if (!fullName) {
+        setFullName([telegram.user.firstName, telegram.user.lastName].filter(Boolean).join(" "));
+      }
+      if (!tgUsername && telegram.user.username) {
+        setTgUsername(`@${telegram.user.username}`);
+      }
+    }
+  }, [telegram.user]);
+
+  const isSamarkandCity = regionId === "samarkand_city";
+  useEffect(() => {
+    if (!isSamarkandCity && deliveryMethod !== "regional_delivery") {
+      setDeliveryMethod("regional_delivery");
+    } else if (isSamarkandCity && deliveryMethod === "regional_delivery") {
+      setDeliveryMethod("samarkand_courier");
+    }
+  }, [isSamarkandCity, deliveryMethod]);
+
+  const settings = data.settings;
+  const deliveryDescriptions =
+    lang === "ru" ? settings.delivery_descriptions_ru : settings.delivery_descriptions_uz;
+  const configuredFee = settings.delivery_fees[deliveryMethod];
+  const deliveryFeeUzs = typeof configuredFee === "number" && configuredFee > 0 ? configuredFee : 0;
+  const discountUzs = appliedPromo ? Math.min(subtotalUzs, appliedPromo.discount_uzs) : 0;
+  const finalTotalUzs = Math.max(0, subtotalUzs - discountUzs + deliveryFeeUzs);
+
+  const renderFeeLabel = (fee: number | null) => {
+    if (fee === 0) return copy.checkout.free;
+    if (typeof fee === "number" && fee > 0) return formatUZS(fee, lang);
+    return copy.checkout.feeConfirmedLater;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting || cart.length === 0) return;
+
+    if (!fullName.trim() || !address.trim()) {
+      toast.error(copy.checkout.requiredFields);
+      return;
+    }
+    if (!isValidUzbekPhone(phone)) {
+      toast.error(copy.checkout.invalidPhone);
+      return;
+    }
+
+    const dest = UZBEKISTAN_DESTINATIONS.find((d) => d.id === regionId);
+    const regionLabel = dest ? (lang === "ru" ? dest.ru : dest.uz) : regionId;
+
+    setSubmitting(true);
+    try {
+      const res = await submitOrder({
+        data: {
+          idempotencyKey: idempotencyKeyRef.current,
+          customerName: fullName.trim(),
+          customerPhone: phone.trim(),
+          ...(tgUsername.trim() ? { telegramUsername: tgUsername.trim() } : {}),
+          ...(telegram.initData ? { telegramInitData: telegram.initData } : {}),
+          deliveryRegion: regionLabel,
+          deliveryMethod,
+          deliveryAddress: address.trim(),
+          ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
+          paymentMethod,
+          ...(appliedPromo?.code ? { promoCode: appliedPromo.code } : {}),
+          source: telegram.isTelegram ? "telegram_mini_app" : "web",
+          items: cart.map((i) => ({
+            productId: i.productId,
+            size: i.size,
+            quantity: i.quantity,
+          })),
+        },
+      });
+
+      telegram.hapticNotification("success");
+      clearCart();
+      setConfirmed({
+        orderNumber: res.orderNumber,
+        subtotalUzs: res.subtotalUzs,
+        discountUzs: res.discountUzs,
+        deliveryFeeUzs: res.deliveryFeeUzs,
+        totalUzs: res.totalUzs,
+        deliveryMethod: res.deliveryMethod,
+        paymentMethod: res.paymentMethod,
+        telegramNotified: res.telegramNotified,
+        regionLabel,
+        customerName: fullName.trim(),
+        customerPhone: phone.trim(),
+      });
+    } catch (err) {
+      telegram.hapticNotification("error");
+      toast.error(err instanceof Error ? err.message : "Buyurtmada xatolik yuz berdi");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (confirmed) {
+    const tgMessage = `Assalomu alaykum! Buyurtma raqamim: ${confirmed.orderNumber}\nIsm: ${confirmed.customerName}\nTel: ${confirmed.customerPhone}\nHudud: ${confirmed.regionLabel}\nJami: ${formatUZS(confirmed.totalUzs, lang)}`;
+    return (
+      <div className="section-ivory pb-24 pt-12 sm:py-20">
+        <div className="mx-auto max-w-xl px-4">
+          <div className="border border-border bg-card p-8 text-center sm:p-10">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-gold stroke-[1.5]" />
+            <h1 className="mt-5 font-editorial text-4xl font-normal text-obsidian">
+              {copy.checkout.confirmedTitle}
+            </h1>
+            <p className="mt-3 text-xs tracking-[0.2em] uppercase text-muted-foreground">
+              {copy.checkout.orderNumber}
+            </p>
+            <p className="mt-1 font-editorial text-3xl text-obsidian">{confirmed.orderNumber}</p>
+
+            <dl className="mt-8 divide-y divide-border border-y border-border text-left text-sm">
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">{copy.checkout.region}</dt>
+                <dd className="font-medium text-obsidian">{confirmed.regionLabel}</dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">{copy.checkout.deliveryMethod}</dt>
+                <dd className="font-medium text-obsidian">
+                  {confirmed.deliveryMethod === "samarkand_courier"
+                    ? copy.checkout.samarkandCourier
+                    : confirmed.deliveryMethod === "samarkand_pickup"
+                      ? copy.checkout.samarkandPickup
+                      : copy.checkout.regionalDelivery}
+                </dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">{copy.checkout.paymentMethod}</dt>
+                <dd className="font-medium uppercase text-obsidian">{confirmed.paymentMethod}</dd>
+              </div>
+              <div className="flex justify-between py-3 text-base font-semibold">
+                <dt className="text-obsidian">{copy.cart.total}</dt>
+                <dd className="text-obsidian">{formatUZS(confirmed.totalUzs, lang)}</dd>
+              </div>
+            </dl>
+
+            <div className="mt-8 flex flex-col gap-3">
+              <a
+                href={buildTelegramOrderLink(settings.telegram_contact, tgMessage)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-obsidian py-3.5 text-xs font-semibold tracking-[0.18em] uppercase text-ivory hover:bg-charcoal"
+              >
+                <Send className="h-4 w-4" />
+                {copy.checkout.telegramContactCta}
+              </a>
+              <Link
+                to="/catalog"
+                className="inline-flex items-center justify-center border border-obsidian py-3 text-xs font-medium tracking-[0.18em] uppercase text-obsidian hover:bg-obsidian hover:text-ivory"
+              >
+                {copy.checkout.backToCatalog}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cart.length === 0) {
+    return (
+      <div className="section-ivory py-24 text-center">
+        <h1 className="font-editorial text-4xl text-obsidian">{copy.cart.emptyTitle}</h1>
+        <Link
+          to="/catalog"
+          className="mt-6 inline-block bg-obsidian px-6 py-3 text-xs uppercase tracking-[0.18em] text-ivory"
+        >
+          {copy.cart.explore}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="section-ivory pb-24 pt-10 sm:py-16">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        <h1 className="font-editorial text-4xl font-normal text-obsidian sm:text-5xl">
+          {copy.checkout.title}
+        </h1>
+
+        <form onSubmit={handleSubmit} className="mt-10 grid gap-10 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                  {copy.checkout.fullName} *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="mt-1.5 w-full border border-border bg-card px-3.5 py-3 text-sm text-obsidian focus:border-gold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                  {copy.checkout.phone} *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+998 97 612 77 72"
+                  className="mt-1.5 w-full border border-border bg-card px-3.5 py-3 text-sm text-obsidian focus:border-gold focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                  {copy.checkout.telegram}
+                </label>
+                <input
+                  type="text"
+                  value={tgUsername}
+                  onChange={(e) => setTgUsername(e.target.value)}
+                  placeholder="@username"
+                  className="mt-1.5 w-full border border-border bg-card px-3.5 py-3 text-sm text-obsidian focus:border-gold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                  {copy.checkout.region} *
+                </label>
+                <select
+                  value={regionId}
+                  onChange={(e) => setRegionId(e.target.value)}
+                  className="mt-1.5 w-full border border-border bg-card px-3.5 py-3 text-sm text-obsidian focus:border-gold focus:outline-none"
+                >
+                  {UZBEKISTAN_DESTINATIONS.map((dest) => (
+                    <option key={dest.id} value={dest.id}>
+                      {lang === "ru" ? dest.ru : dest.uz}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Delivery Methods */}
+            <div>
+              <p className="text-xs font-medium tracking-wider uppercase text-obsidian">
+                {copy.checkout.deliveryMethod} *
+              </p>
+              <div className="mt-2.5 space-y-2.5">
+                {isSamarkandCity ? (
+                  <>
+                    <label className="flex cursor-pointer items-start gap-3 border border-border bg-card p-4 has-[:checked]:border-obsidian">
+                      <input
+                        type="radio"
+                        name="deliveryMethod"
+                        checked={deliveryMethod === "samarkand_courier"}
+                        onChange={() => setDeliveryMethod("samarkand_courier")}
+                        className="mt-1 accent-obsidian"
+                      />
+                      <div className="flex-1 text-sm">
+                        <div className="flex justify-between gap-2 font-medium text-obsidian">
+                          <span>{copy.checkout.samarkandCourier}</span>
+                          <span className="text-xs text-gold">
+                            {renderFeeLabel(settings.delivery_fees.samarkand_courier)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {deliveryDescriptions.samarkand_courier}
+                        </p>
+                      </div>
+                    </label>
+                    <label className="flex cursor-pointer items-start gap-3 border border-border bg-card p-4 has-[:checked]:border-obsidian">
+                      <input
+                        type="radio"
+                        name="deliveryMethod"
+                        checked={deliveryMethod === "samarkand_pickup"}
+                        onChange={() => setDeliveryMethod("samarkand_pickup")}
+                        className="mt-1 accent-obsidian"
+                      />
+                      <div className="flex-1 text-sm">
+                        <div className="flex justify-between gap-2 font-medium text-obsidian">
+                          <span>{copy.checkout.samarkandPickup}</span>
+                          <span className="text-xs text-gold">
+                            {renderFeeLabel(settings.delivery_fees.samarkand_pickup)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {deliveryDescriptions.samarkand_pickup}
+                        </p>
+                      </div>
+                    </label>
+                  </>
+                ) : (
+                  <label className="flex cursor-pointer items-start gap-3 border border-obsidian bg-card p-4">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      checked={deliveryMethod === "regional_delivery"}
+                      onChange={() => setDeliveryMethod("regional_delivery")}
+                      className="mt-1 accent-obsidian"
+                    />
+                    <div className="flex-1 text-sm">
+                      <div className="flex justify-between gap-2 font-medium text-obsidian">
+                        <span>{copy.checkout.regionalDelivery}</span>
+                        <span className="text-xs text-gold">
+                          {renderFeeLabel(settings.delivery_fees.regional_delivery)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {deliveryDescriptions.regional_delivery}
+                      </p>
+                    </div>
+                  </label>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                {copy.checkout.address} *
+              </label>
+              <textarea
+                required
+                rows={2}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-card px-3.5 py-2.5 text-sm text-obsidian focus:border-gold focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium tracking-wider uppercase text-obsidian">
+                {copy.checkout.instructions}
+              </label>
+              <input
+                type="text"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-card px-3.5 py-3 text-sm text-obsidian focus:border-gold focus:outline-none"
+              />
+            </div>
+
+            {/* Payment Method */}
+            <div>
+              <p className="text-xs font-medium tracking-wider uppercase text-obsidian">
+                {copy.checkout.paymentMethod} *
+              </p>
+              <div className="mt-2.5 grid grid-cols-3 gap-3">
+                {(["naqd", "click", "payme"] as PaymentMethod[])
+                  .filter((m) => settings.payment_options[m])
+                  .map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => setPaymentMethod(method)}
+                      className={`border py-3 text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
+                        paymentMethod === method
+                          ? "border-obsidian bg-obsidian text-ivory"
+                          : "border-border bg-card text-obsidian hover:border-gold"
+                      }`}
+                    >
+                      {copy.checkout[method]}
+                    </button>
+                  ))}
+              </div>
+              <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
+                {copy.checkout.paymentNote}
+              </p>
+            </div>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-5">
+            <div className="border border-border bg-card p-6 sm:p-8">
+              <h2 className="font-editorial text-2xl font-normal text-obsidian">
+                {copy.cart.title}
+              </h2>
+              <ul className="mt-5 divide-y divide-border">
+                {cart.map((item) => (
+                  <li
+                    key={`${item.productId}-${item.size ?? "one"}`}
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={item.image}
+                        alt=""
+                        className="h-12 w-12 shrink-0 object-cover bg-secondary"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-obsidian">
+                          {lang === "ru" ? item.name_ru : item.name_uz}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.size ? `${item.size} · ` : ""}× {item.quantity}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 font-medium text-obsidian">
+                      {formatUZS(item.price_uzs * item.quantity, lang)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>{copy.cart.subtotal}</span>
+                  <span>{formatUZS(subtotalUzs, lang)}</span>
+                </div>
+                {discountUzs > 0 && (
+                  <div className="flex justify-between text-gold">
+                    <span>
+                      {copy.cart.discount} ({appliedPromo?.code})
+                    </span>
+                    <span>-{formatUZS(discountUzs, lang)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-muted-foreground">
+                  <span>{copy.checkout.deliveryMethod}</span>
+                  <span>{renderFeeLabel(configuredFee)}</span>
+                </div>
+                <div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-obsidian">
+                  <span>{copy.cart.total}</span>
+                  <span>{formatUZS(finalTotalUzs, lang)}</span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-6 w-full bg-obsidian py-4 text-xs font-semibold tracking-[0.2em] uppercase text-ivory transition-colors hover:bg-charcoal disabled:opacity-50"
+              >
+                {submitting ? copy.checkout.submitting : copy.checkout.submit}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

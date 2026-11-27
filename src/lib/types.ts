@@ -1,0 +1,172 @@
+export type Language = "uz" | "ru";
+
+export type MetalType =
+  | "925_sterling_silver"
+  | "gold_tone_925_silver"
+  | "gold_plated_925_silver";
+
+export type DeliveryMethod =
+  | "samarkand_courier"
+  | "samarkand_pickup"
+  | "regional_delivery";
+
+export type PaymentMethod = "naqd" | "click" | "payme";
+
+export type OrderStatus =
+  | "new"
+  | "confirmed"
+  | "processing"
+  | "shipping"
+  | "delivered"
+  | "cancelled";
+
+export interface Category {
+  id: string;
+  slug: string;
+  name_uz: string;
+  name_ru: string;
+  sort_order: number;
+}
+
+export interface ProductImage {
+  id: string;
+  product_id: string;
+  url: string;
+  storage_path: string | null;
+  alt_uz: string | null;
+  alt_ru: string | null;
+  sort_order: number;
+}
+
+export interface Product {
+  id: string;
+  sku: string;
+  slug: string;
+  category_id: string | null;
+  name_uz: string;
+  name_ru: string;
+  description_uz: string;
+  description_ru: string;
+  price_uzs: number;
+  original_price_uzs: number | null;
+  metal_type: MetalType;
+  weight_grams: number | null;
+  available_sizes: string[];
+  stock_quantity: number;
+  is_available: boolean;
+  is_featured: boolean;
+  is_bestseller: boolean;
+  is_new_arrival: boolean;
+  badges: string[];
+  hallmark_info: string | null;
+  care_instructions_uz: string | null;
+  care_instructions_ru: string | null;
+  exchange_eligible: boolean;
+  popularity_score: number;
+  created_at: string;
+  images: ProductImage[];
+}
+
+export interface DeliveryFees {
+  samarkand_courier: number | null;
+  samarkand_pickup: number | null;
+  regional_delivery: number | null;
+}
+
+export interface DeliveryDescriptions {
+  samarkand_courier: string;
+  samarkand_pickup: string;
+  regional_delivery: string;
+}
+
+export interface PaymentOptions {
+  naqd: boolean;
+  click: boolean;
+  payme: boolean;
+}
+
+export interface StoreSettings {
+  id: number;
+  brand_name: string;
+  phone: string;
+  instagram_handle: string;
+  instagram_url: string;
+  telegram_contact: string;
+  city: string;
+  delivery_fees: DeliveryFees;
+  delivery_descriptions_uz: DeliveryDescriptions;
+  delivery_descriptions_ru: DeliveryDescriptions;
+  payment_options: PaymentOptions;
+  default_language: Language;
+  exchange_policy_uz: string;
+  exchange_policy_ru: string;
+}
+
+export interface CartItem {
+  productId: string;
+  slug: string;
+  name_uz: string;
+  name_ru: string;
+  price_uzs: number;
+  image: string;
+  size: string | null;
+  quantity: number;
+  maxStock: number;
+}
+
+export interface AppliedPromo {
+  code: string;
+  discount_type: "percentage" | "fixed";
+  discount_value: number;
+  discount_uzs: number;
+}
+
+export interface OrderItemRecord {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  product_name_uz: string;
+  product_name_ru: string;
+  product_image: string | null;
+  selected_size: string | null;
+  unit_price_uzs: number;
+  quantity: number;
+  line_total_uzs: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  customer_phone: string;
+  telegram_username: string | null;
+  delivery_region: string;
+  delivery_method: DeliveryMethod;
+  delivery_address: string;
+  delivery_fee_uzs: number;
+  instructions: string | null;
+  payment_method: PaymentMethod;
+  payment_status: string;
+  promo_code: string | null;
+  subtotal_uzs: number;
+  discount_uzs: number;
+  total_uzs: number;
+  status: OrderStatus;
+  source: "web" | "telegram_mini_app";
+  telegram_notified: boolean;
+  created_at: string;
+  items: OrderItemRecord[];
+}
+
+export interface PromotionRecord {
+  id: string;
+  code: string;
+  discount_type: "percentage" | "fixed";
+  discount_value: number;
+  min_order_uzs: number;
+  max_uses: number | null;
+  used_count: number;
+  expires_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
