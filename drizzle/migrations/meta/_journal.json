@@ -43,6 +43,13 @@
       "when": 1795805678374,
       "tag": "0005_add_store_builder_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795807810109,
+      "tag": "0006_restrict_store_media_select_to_admins",
+      "breakpoints": true
     }
   ]
 }
