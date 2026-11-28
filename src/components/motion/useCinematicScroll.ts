@@ -17,18 +17,14 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
         const headerOffset = () => document.querySelector(".cinema-header")?.getBoundingClientRect().height ?? 64;
         root.querySelectorAll<HTMLElement>(".cinema-hero").forEach(hero => {
           gsap.fromTo(hero.querySelector(".cinema-hero-image"), { scale: 1.04 }, {
-            scale: 1.45, yPercent: -10, ease: "none",
-            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.3 },
-          });
-          gsap.fromTo(hero.querySelector(".cinema-floating-jewel"), { yPercent: -25, xPercent: 12, rotation: -28, scale: 0.65 }, {
-            yPercent: () => window.innerWidth < 640 ? 4 : 48, xPercent: () => window.innerWidth < 640 ? 4 : -18, rotation: 42, scale: 1.15, ease: "none",
-            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.25, invalidateOnRefresh: true },
+            scale: 1.11, yPercent: -3, ease: "none",
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8 },
           });
           gsap.to(hero.querySelector(".cinema-hero-copy"), {
             y: -20, ease: "none",
-            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.3 },
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8 },
           });
-          gsap.from(hero.querySelectorAll(".cinema-enter"), { y: 45, opacity: 0, stagger: 0.13, duration: 1.2, ease: "power3.out" });
+          gsap.from(hero.querySelectorAll(".cinema-enter"), { y: 20, opacity: 0, stagger: 0.08, duration: 1.1, ease: "power3.out" });
         });
         root.querySelectorAll<HTMLElement>(".cinema-collections").forEach(section => {
           const track = section.querySelector<HTMLElement>(".cinema-collection-track");
@@ -36,21 +32,21 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
           if (!track || !viewport) return;
           gsap.to(track, {
             x: () => -Math.max(0, track.scrollWidth - viewport.clientWidth), ease: "none",
-            scrollTrigger: { trigger: section, start: "top top+=76", end: "bottom bottom", scrub: 0.65, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
           });
           gsap.fromTo(section.querySelector(".cinema-collection-progress"), { scaleX: 0 }, {
-            scaleX: 1, ease: "none", scrollTrigger: { trigger: section, start: "top top+=76", end: "bottom bottom", scrub: true },
+            scaleX: 1, ease: "none", scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: true },
           });
         });
         root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(section => {
           if (section.classList.contains("cinema-collections")) return;
-          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 55 }, {
-            y: 0, stagger: 0.08, duration: 1,
+          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 24 }, {
+            y: 0, stagger: 0.04, duration: 1,
             scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub: 0.6 },
           });
           if (section.classList.contains("retail-story")) {
-            gsap.fromTo(section.querySelector("img"), { scale: 1.18, yPercent: -7 }, {
-              scale: 1, yPercent: 7, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
+            gsap.fromTo(section.querySelector("img"), { scale: 1.08, yPercent: -3 }, {
+              scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
             });
           }
         });

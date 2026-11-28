@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { BookmarkPlus, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { ALL_SECTION_TYPES } from "@/lib/cms-defaults";
 import type { Category, HomeSectionConfig, Language, SectionStyleConfig, SiteContent } from "@/lib/types";
 
@@ -346,13 +345,6 @@ export function BuilderSectionInspector({
           </div>
           {isHero && (
             <>
-              <div>
-                <label className="text-[11px] uppercase text-muted-foreground">Floating Jewelry Image</label>
-                <div className="mt-1 flex gap-1.5">
-                  <input value={cfg.floatingImageUrl ?? ""} onChange={(e) => updateSettings({ floatingImageUrl: e.target.value })} placeholder="Default silver ring" className="min-w-0 flex-1 border border-border bg-ivory px-2.5 py-2" />
-                  <Button variant="outline" size="icon" aria-label="Choose floating jewelry image" onClick={() => onOpenMediaPicker((url) => updateSettings({ floatingImageUrl: url }))}><ImageIcon className="h-3.5 w-3.5" /></Button>
-                </div>
-              </div>
               <div>
                 <label className="text-[11px] uppercase text-muted-foreground">Mobile Image (optional)</label>
                 <div className="mt-1 flex gap-1.5">

@@ -32,7 +32,6 @@ import { t } from "@/locales/translations";
 import type { Category, HomeSectionConfig, Language, Product, SiteContent, StoreSettings } from "@/lib/types";
 import editorialSilver from "@/assets/editorial-silver.jpg";
 import heroJewelry from "@/assets/hero-jewelry.jpg";
-import floatingRing from "@/assets/scroll-silver-ring.png.asset.json";
 
 interface SectionRendererProps {
   section: HomeSectionConfig;
@@ -160,7 +159,6 @@ export function SectionRenderer({
           {badge}
           <div className="cinema-hero-stage">
             <picture><source media="(max-width: 639px)" srcSet={mobileImg} /><img src={desktopImg} alt="Mega Silver 925 jewelry campaign" fetchPriority="high" className="cinema-hero-image" /></picture>
-            <div className="cinema-floating-jewel" aria-hidden="true"><img src={cfg.floatingImageUrl || floatingRing.url} alt="" fetchPriority="high" /></div>
             <div className="cinema-hero-top cinema-enter"><span>{cfg.subtitle?.[lang] || cms.captions.heroEyebrow[lang]}</span><span>01 / 925</span></div>
             <div className="cinema-hero-copy">
               <h1 className="cinema-hero-title cinema-enter">{headline === "Mega Silver | SEREBRO 925" ? <>Mega Silver<span>SEREBRO 925</span></> : headline}</h1>
