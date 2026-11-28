@@ -114,15 +114,6 @@ export function Header() {
             {isStaff && <Button asChild variant="ghost" size="icon"><Link to="/admin" aria-label={copy.nav.admin}><ShieldCheck /></Link></Button>}
           </div>
         </div>
-        <div className="flex justify-center px-3 pb-2">
-          <LimelightNav activeId={pathname === "/" ? "home" : pathname.startsWith("/catalog") || pathname.startsWith("/product/") ? "catalog" : pathname.startsWith("/wishlist") ? "wishlist" : pathname.startsWith("/account") ? "account" : ""} items={[
-            { id: "home", icon: <Home />, label: navHome, to: "/" },
-            { id: "catalog", icon: <Gem />, label: navCatalog, to: "/catalog" },
-            { id: "wishlist", icon: <Heart />, label: navWishlist, to: "/wishlist", count: wishlist.length },
-            { id: "account", icon: <User />, label: userEmail ? (lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob") : (lang === "ru" ? "Войти" : lang === "en" ? "Sign in" : "Kirish"), to: "/account" },
-            { id: "cart", icon: <ShoppingBag />, label: copy.nav.cart, onClick: () => setCartOpen(true), count: cartCount },
-          ]} />
-        </div>
         {menuOpen && <nav aria-label="Mobile navigation" className="retail-mobile-menu border-t border-border bg-background p-5 lg:hidden">
           <Link to="/" onClick={() => setMenuOpen(false)}>{navHome}</Link>
           <Link to="/catalog" onClick={() => setMenuOpen(false)}>{navCatalog}</Link>
@@ -131,6 +122,15 @@ export function Header() {
           <Link to="/account" onClick={() => setMenuOpen(false)}><User className="h-4 w-4" />{lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob"}</Link>
         </nav>}
       </header>
+        <div className="store-bottom-dock" onClick={() => setMenuOpen(false)}>
+          <LimelightNav activeId={pathname === "/" ? "home" : pathname.startsWith("/catalog") || pathname.startsWith("/product/") ? "catalog" : pathname.startsWith("/wishlist") ? "wishlist" : pathname.startsWith("/account") ? "account" : ""} items={[
+            { id: "home", icon: <Home />, label: navHome, to: "/" },
+            { id: "catalog", icon: <Gem />, label: navCatalog, to: "/catalog" },
+            { id: "wishlist", icon: <Heart />, label: navWishlist, to: "/wishlist", count: wishlist.length },
+            { id: "account", icon: <User />, label: userEmail ? (lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob") : (lang === "ru" ? "Войти" : lang === "en" ? "Sign in" : "Kirish"), to: "/account" },
+            { id: "cart", icon: <ShoppingBag />, label: copy.nav.cart, onClick: () => setCartOpen(true), count: cartCount },
+          ]} />
+        </div>
     </>
   );
 }

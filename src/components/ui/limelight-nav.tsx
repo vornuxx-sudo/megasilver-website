@@ -41,11 +41,11 @@ export function LimelightNav({ items, activeId, className, label = "Store naviga
   if (!items.length) return null;
 
   return (
-    <nav ref={navRef} aria-label={label} className={cn("limelight-nav relative inline-flex h-14 items-center rounded-lg border border-border bg-card px-2 text-card-foreground", className)}>
+    <nav ref={navRef} aria-label={label} className={cn("limelight-nav relative inline-flex h-14 items-center rounded-lg border border-nav-border bg-nav-background px-2 text-nav-foreground", className)}>
       {items.map(item => {
         const active = item.id === activeId;
-        const contents = <>{cloneElement(item.icon, { className: "size-5" })}{Boolean(item.count) && <span className="absolute right-1 top-2 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{item.count}</span>}</>;
-        const classes = cn("limelight-item relative z-20 h-14 w-14 shrink-0 rounded-none p-0 hover:bg-transparent hover:text-card-foreground [&_svg]:size-5", active ? "opacity-100" : "opacity-50 hover:opacity-100");
+        const contents = <>{cloneElement(item.icon, { className: "size-5" })}{Boolean(item.count) && <span className="absolute right-1 top-2 rounded-full bg-nav-light px-1 text-[9px] text-nav-background">{item.count}</span>}</>;
+        const classes = cn("limelight-item relative z-20 h-14 w-14 shrink-0 rounded-none p-0 hover:bg-transparent hover:text-nav-foreground [&_svg]:size-5", active ? "opacity-100" : "opacity-70 hover:opacity-100");
         return <div key={item.id} data-nav-id={item.id} className="relative h-14 w-14 shrink-0" title={item.label}>
           {item.to ? <Button asChild variant="ghost" className={classes}><Link to={item.to} aria-label={item.label} aria-current={active ? "page" : undefined} onClick={item.onClick}>{contents}</Link></Button>
             : <Button type="button" variant="ghost" className={classes} aria-label={item.label} onClick={item.onClick}>{contents}</Button>}

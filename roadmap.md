@@ -43,3 +43,7 @@
 ## Limelight navigation
 - [x] Integrate the uploaded icon navigation with existing storefront pages, editable captions, logo and cart.
 - [x] Verify navigation, spotlight, cart and desktop/mobile layout.
+
+## Bottom navigation colors
+- [x] Match the icon menu to the storefront palette and move it from the header to the bottom of the screen.
+- [x] Verify bottom placement, shopping actions and mobile layout.
