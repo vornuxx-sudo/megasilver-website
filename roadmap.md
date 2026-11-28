@@ -25,3 +25,8 @@
 - [x] Verify desktop/mobile scrolling, reduced motion, navigation, and cart; keep checkout unchanged.
 - [x] Fix framed-preview motion, add a scroll-following jewelry object with owner-editable imagery, and improve text visibility.
 - [x] Remove the rejected floating ring and its editor control; soften image zooms, drift, and text movement using the uploaded motion reference.
+
+## Camera-move reference
+- [x] Add the supplied film sequence with timed close-ups, product panels, chapter rail, and wide-shot rewind.
+- [x] Preserve Mega Silver branding, editable imagery/copy, actual catalog prices, cart, and checkout.
+- [x] Verify the full camera sequence and shopping at 390, 768, 1280, and 1920 pixels and reduced motion.

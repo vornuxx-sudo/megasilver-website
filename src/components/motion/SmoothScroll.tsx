@@ -1,24 +1,26 @@
 import { useEffect } from "react";
+import { emitAnimationFrame } from "@/lib/animation-frame";
 
 export function SmoothScroll({ disabled }: { disabled?: boolean }) {
   useEffect(() => {
-    if (disabled) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    if (reduced || isCoarsePointer) return;
 
     let active = true;
     let rafId = 0;
     let destroyLenis: (() => void) | null = null;
+    let advance: ((time: number) => void) | undefined;
+    const raf = (time: number) => {
+      advance?.(time);
+      emitAnimationFrame(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
 
     void (async () => {
-      const [{ default: Lenis }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("lenis"),
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
+      if (disabled || reduced || isCoarsePointer) return;
+      const { default: Lenis } = await import("lenis");
       if (!active) return;
-      gsap.registerPlugin(ScrollTrigger);
 
       const lenis = new Lenis({
         duration: 1.05,
@@ -26,21 +28,16 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
         prevent: (node) => Boolean(node.closest("[data-lenis-prevent], [role='dialog']")),
       });
 
-      lenis.on("scroll", ScrollTrigger.update);
-
-      const raf = (time: number) => {
-        lenis.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-      rafId = requestAnimationFrame(raf);
+      advance = time => lenis.raf(time);
       destroyLenis = () => {
-        cancelAnimationFrame(rafId);
+        advance = undefined;
         lenis.destroy();
       };
     })();
 
     return () => {
       active = false;
+      cancelAnimationFrame(rafId);
       destroyLenis?.();
     };
   }, [disabled]);

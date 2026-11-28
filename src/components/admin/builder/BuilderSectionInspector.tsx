@@ -346,6 +346,10 @@ export function BuilderSectionInspector({
           {isHero && (
             <>
               <div>
+                <label className="text-[11px] uppercase text-muted-foreground">Camera Film URL (optional)</label>
+                <input value={cfg.cameraVideoUrl ?? ""} onChange={e=>updateSettings({cameraVideoUrl:e.target.value})} placeholder="Default supplied camera sequence" className="mt-1 w-full border border-border bg-ivory px-2.5 py-2" />
+              </div>
+              <div>
                 <label className="text-[11px] uppercase text-muted-foreground">Mobile Image (optional)</label>
                 <div className="mt-1 flex gap-1.5">
                   <input
