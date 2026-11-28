@@ -36,3 +36,6 @@ use the editor.
 - The homepage uses lightweight GPU-accelerated GSAP photographic scroll animations (`useCinematicScroll`) with direct 1:1 native scroll tracking on touch devices and smooth Lenis scrolling on desktop, avoiding heavy frame-sequence canvas atlases.
 - Only an explicit same-origin owner draft message enables builder selection mode; ordinary iframe previews must retain storefront scrolling and navigation.
 - Shared storefront icon navigation uses a route-controlled bottom LimelightNav dock with existing links and cart actions; semantic store tokens keep it themed, and safe-area spacing prevents content obstruction.
+- Liquid checkout is a scoped, theme-token presentation layer over existing order submission and receipt review; its interactive card shows merchant transfer details, never card credentials or simulated payment success.
+- Keep storefront section rendering as a small dispatcher to dedicated components; shared builder selection and CMS helpers belong in section-context, avoiding duplicated editor behavior.
+- Source-editable brand/theme/copy defaults and active animation physics live in src/config/siteConfig.ts; runtime admin CMS and catalog data override defaults, and live prices/stock must never be duplicated as static configuration.

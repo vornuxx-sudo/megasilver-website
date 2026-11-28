@@ -47,3 +47,10 @@
 ## Bottom navigation colors
 - [x] Match the icon menu to the storefront palette and move it from the header to the bottom of the screen.
 - [x] Verify bottom placement, shopping actions and mobile layout.
+
+## Liquid glass checkout
+- [x] Apply dark/light glass styling, an interactive liquid payment card and animated request button to the existing checkout.
+- [x] Preserve actual payment methods, account requirement and pending owner review; do not collect card credentials or simulate payment approval.
+- [x] Verify signed-in checkout, mobile layout, interactions and reduced motion.
+- [x] Separate major storefront sections and checkout animations into dedicated components, centralize editable defaults and animation settings in `src/config/siteConfig.ts`, and add `ARCHITECTURE.md` for Claude Code.
+- [x] Review the additional uploaded checkout brief and incorporate compatible requirements without weakening payment review.

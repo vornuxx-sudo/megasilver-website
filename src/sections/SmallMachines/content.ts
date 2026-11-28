@@ -1,4 +1,5 @@
 import type { Language, SiteContent } from "@/lib/types";
+import { FOOTER_COPY, DEFAULT_SITE_CONTENT } from "@/config/siteConfig";
 
 export type ContactLink = {
   label: string;
@@ -25,101 +26,18 @@ export interface FooterContent {
   elsewhere: string;
 }
 
-const COPY = {
-  uz: {
-    tag: "Samarqand · 925 probali kumush",
-    headline: "Nafislik har bir",
-    accent: "detalda.",
-    proof: "92,5% sof kumush · Samarqand butigi",
-    cta: "Telegramda yozish",
-    brandTagline: "Har kuni uchun nafis taqinchoqlar.",
-    shop: "Do‘kon",
-    boutique: "Butik",
-    connect: "Aloqa",
-    home: "Bosh sahifa",
-    catalog: "Katalog",
-    wishlist: "Sevimlilar",
-    account: "Shaxsiy hisob",
-    location: "Manzilimiz",
-    instagram: "Instagram",
-    telegram: "Telegram",
-    youtube: "YouTube",
-    kicker: "Butik bilan bog‘laning",
-    direct: "Menejer bilan bevosita aloqa",
-    help: "Shaxsiy yordam",
-    helpNote: "O‘lcham, sovg‘a yoki buyurtma bo‘yicha savolingiz bormi? Menejerga yozing.",
-    word: ["Bizga", "yozing."],
-    copied: "Nusxalandi",
-    copy: "Nusxalash",
-    backToTop: "Yuqoriga qaytish",
-    elsewhere: "Ijtimoiy tarmoqlar",
-  },
-  ru: {
-    tag: "Самарканд · Серебро 925 пробы",
-    headline: "Ваша история —",
-    accent: "в каждой детали.",
-    proof: "92,5% чистого серебра · Бутик в Самарканде",
-    cta: "Написать в Telegram",
-    brandTagline: "Изысканные украшения на каждый день.",
-    shop: "Магазин",
-    boutique: "Бутик",
-    connect: "Контакты",
-    home: "Главная",
-    catalog: "Каталог",
-    wishlist: "Избранное",
-    account: "Личный кабинет",
-    location: "Наш адрес",
-    instagram: "Instagram",
-    telegram: "Telegram",
-    youtube: "YouTube",
-    kicker: "Свяжитесь с бутиком",
-    direct: "Прямая связь с менеджером",
-    help: "Персональная помощь",
-    helpNote: "Вопрос о размере, подарке или заказе? Напишите напрямую нашему менеджеру.",
-    word: ["Напишите", "нам."],
-    copied: "Скопировано",
-    copy: "Копировать",
-    backToTop: "Наверх",
-    elsewhere: "Мы в соцсетях",
-  },
-  en: {
-    tag: "Samarkand · 925 sterling silver",
-    headline: "A little silver.",
-    accent: "A lot of you.",
-    proof: "92.5% pure silver · Samarkand boutique",
-    cta: "Chat on Telegram",
-    brandTagline: "Fine jewelry for every day.",
-    shop: "Shop",
-    boutique: "Boutique",
-    connect: "Connect",
-    home: "Home",
-    catalog: "Catalog",
-    wishlist: "Wishlist",
-    account: "Account & Orders",
-    location: "Our location",
-    instagram: "Instagram",
-    telegram: "Telegram",
-    youtube: "YouTube",
-    kicker: "Write to the boutique",
-    direct: "Direct contact with our manager",
-    help: "Personal assistance",
-    helpNote: "A question about sizing, gifting, or an order? Message our manager directly.",
-    word: ["Drop", "a line."],
-    copied: "Copied",
-    copy: "Copy",
-    backToTop: "Back to the top",
-    elsewhere: "Elsewhere",
-  },
-} as const;
-
-export function createFooterContent(lang: Language, cms: SiteContent, brandName: string): FooterContent {
-  const text = COPY[lang];
+export function createFooterContent(
+  lang: Language,
+  cms: SiteContent,
+  brandName: string,
+): FooterContent {
+  const text = FOOTER_COPY[lang];
   const contacts = cms.contacts;
-  const phone = contacts.phonePrimary || "+998 97 612 77 72";
-  const telegram = contacts.telegramOwnerUrl || "https://t.me/BEKZOD_DJUMAYEV";
-  const channel = contacts.telegramChannelUrl || "https://t.me/Megaasilver";
-  const instagram = contacts.instagramUrl || "https://www.instagram.com/mega_silver_uz/";
-  const youtube = contacts.youtubeUrl || "https://www.youtube.com/@mega_silver_uz";
+  const phone = contacts.phonePrimary || DEFAULT_SITE_CONTENT.contacts.phonePrimary;
+  const telegram = contacts.telegramOwnerUrl || DEFAULT_SITE_CONTENT.contacts.telegramOwnerUrl;
+  const channel = contacts.telegramChannelUrl || DEFAULT_SITE_CONTENT.contacts.telegramChannelUrl;
+  const instagram = contacts.instagramUrl || DEFAULT_SITE_CONTENT.contacts.instagramUrl;
+  const youtube = contacts.youtubeUrl || DEFAULT_SITE_CONTENT.contacts.youtubeUrl;
   const maps = contacts.yandexMapsUrl;
 
   return {
@@ -164,7 +82,7 @@ export function createFooterContent(lang: Language, cms: SiteContent, brandName:
       kicker: text.kicker,
       direct: text.direct,
       phone,
-      secondaryPhone: contacts.phoneSecondary || "+998 90 464 77 72",
+      secondaryPhone: contacts.phoneSecondary || DEFAULT_SITE_CONTENT.contacts.phoneSecondary,
     },
     postcard: { title: text.help, note: text.helpNote, cta: text.cta, href: telegram },
     socials: [

@@ -9,6 +9,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./sections/SmallMachines/small-machines.css";
+@import "./components/checkout/liquid-checkout.css";
 
 @custom-variant dark (&:is(.dark *));
 

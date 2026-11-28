@@ -1,3 +1,4 @@
+import { SITE_ANIMATION } from "@/config/siteConfig";
 import { useEffect } from "react";
 import { emitAnimationFrame } from "@/lib/animation-frame";
 
@@ -23,12 +24,12 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
       if (!active) return;
 
       const lenis = new Lenis({
-        lerp: 0.16,
+        lerp: SITE_ANIMATION.scroll.lerp,
         smoothWheel: true,
         prevent: (node) => Boolean(node.closest("[data-lenis-prevent], [role='dialog']")),
       });
 
-      advance = time => lenis.raf(time);
+      advance = (time) => lenis.raf(time);
       destroyLenis = () => {
         advance = undefined;
         lenis.destroy();
