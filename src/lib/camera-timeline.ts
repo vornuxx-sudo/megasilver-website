@@ -2,7 +2,7 @@ export const clampCamera = (value: number) => Math.min(1, Math.max(0, value));
 export const cameraRange = (value: number, a: number, b: number) => clampCamera((value - a) / (b - a));
 const beats: readonly (readonly [number, number])[] = [
   [0, 0], [0.055, 0], [0.17, 5], [0.25, 10], [0.39, 10],
-  [0.49, 15], [0.63, 15], [0.73, 20], [0.87, 20], [0.955, 0], [1, 0],
+  [0.49, 15], [0.63, 15], [0.73, 20], [0.87, 20], [1, 20],
 ];
 export const cameraCards = [
   { inA: 0.262, inB: 0.296, outA: 0.362, outB: 0.388, side: 'left' },
@@ -24,6 +24,11 @@ export function cameraCardAmount(progress: number, index: number) {
   if (progress < w.inB) return 1 - (1 - cameraRange(progress, w.inA, w.inB)) ** 3;
   if (progress <= w.outA) return 1;
   return 1 - cameraRange(progress, w.outA, w.outB) ** 3;
+}
+/** One shared, frame-rate-independent progress value drives the film and every panel. */
+export function advanceCameraProgress(current: number, target: number, seconds: number) {
+  const next = current + (clampCamera(target) - current) * (1 - Math.exp(-Math.max(0, seconds) / .12));
+  return Math.abs(next - target) < .00002 ? clampCamera(target) : clampCamera(next);
 }
 export function cameraFocal(time: number): [number, number] {
   const points: readonly (readonly [number, number, number])[] = [[0,.5,.5],[5,.5,.36],[10,.44,.56],[15,.475,.8],[20,.38,.47]];

@@ -23,7 +23,7 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
       if (!active) return;
 
       const lenis = new Lenis({
-        duration: 1.05,
+        lerp: 0.16,
         smoothWheel: true,
         prevent: (node) => Boolean(node.closest("[data-lenis-prevent], [role='dialog']")),
       });

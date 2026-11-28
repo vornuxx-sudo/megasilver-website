@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cameraTime, cameraCardAmount } from '@/lib/camera-timeline';
+import { cameraTime, cameraCardAmount, advanceCameraProgress } from '@/lib/camera-timeline';
 describe('Camera choreography', () => {
   it('holds the earring close-up while the first card is open', () => {
     expect(cameraTime(.32)).toBe(10);
@@ -11,8 +11,25 @@ describe('Camera choreography', () => {
     expect(cameraTime(.8)).toBe(20);
     expect(cameraCardAmount(.8,2)).toBe(1);
   });
-  it('rewinds to the wide shot with all cards closed before the end', () => {
-    expect(cameraTime(.975)).toBe(0);
+  it('keeps the final close-up rather than abruptly rewinding', () => {
+    expect(cameraTime(.975)).toBe(20);
     expect([0,1,2].map(i=>cameraCardAmount(.975,i))).toEqual([0,0,0]);
+  });
+  it('settles toward scroll progress without overshooting in either direction', () => {
+    const forward = advanceCameraProgress(.2, .8, 1 / 60);
+    expect(forward).toBeGreaterThan(.2);
+    expect(forward).toBeLessThan(.8);
+    const reverse = advanceCameraProgress(.8, .2, 1 / 60);
+    expect(reverse).toBeGreaterThan(.2);
+    expect(reverse).toBeLessThan(.8);
+  });
+  it('uses the same timing on 60 Hz and 120 Hz screens', () => {
+    const advance = (hz: number) => {
+      let progress = 0;
+      for (let i = 0; i < hz; i++) progress = advanceCameraProgress(progress, .8, 1 / hz);
+      return progress;
+    };
+    expect(advance(60)).toBeCloseTo(advance(120), 5);
+    expect(advance(60)).toBeCloseTo(.8, 3);
   });
 });

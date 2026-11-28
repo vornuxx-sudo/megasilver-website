@@ -30,3 +30,8 @@
 - [x] Add the supplied film sequence with timed close-ups, product panels, chapter rail, and wide-shot rewind.
 - [x] Preserve Mega Silver branding, editable imagery/copy, actual catalog prices, cart, and checkout.
 - [x] Verify the full camera sequence and shopping at 390, 768, 1280, and 1920 pixels and reduced motion.
+
+## Scroll quality refinement
+- [x] Remove missing-frame jumps, synchronize film and panels, and stabilize framing during scrolling.
+- [x] Improve frame rendering, shorten the pinned sequence, and replace the rapid rewind with a calm ending.
+- [x] Verify slow/fast/reverse scrolling, mobile layout, reduced motion, and the cart.

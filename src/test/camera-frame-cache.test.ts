@@ -1,0 +1,27 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CameraFrameCache } from '@/lib/camera-frame-cache';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Camera frame memory', () => {
+  it('keeps only the requested scene and its immediate neighbors, releasing old images', async () => {
+    const images: { close: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => new Blob() })));
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => {
+      const image = { close: vi.fn() };
+      images.push(image);
+      return image;
+    }));
+    const cache = new CameraFrameCache(['0', '1', '2', '3', '4', '5'], vi.fn());
+    cache.request(1);
+    await vi.waitFor(() => expect([0, 1, 2].every(index => Boolean(cache.get(index)))).toBe(true));
+    const old = [...images];
+    cache.request(4);
+    await vi.waitFor(() => expect([3, 4, 5].every(index => Boolean(cache.get(index)))).toBe(true));
+    expect([0, 1, 2].map(index => cache.get(index))).toEqual([undefined, undefined, undefined]);
+    old.forEach(image => expect(image.close).toHaveBeenCalledOnce());
+    expect(images.filter(image => image.close.mock.calls.length === 0)).toHaveLength(3);
+    cache.dispose();
+    images.forEach(image => expect(image.close).toHaveBeenCalledOnce());
+  });
+});
