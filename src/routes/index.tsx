@@ -6,6 +6,7 @@ import { useStore } from "@/storefront/StoreContext";
 import { applyCustomCss, applyStoreTheme } from "@/lib/theme-engine";
 import { SectionRenderer } from "@/components/storefront/SectionRenderer";
 import { WelcomeDialog } from "@/components/storefront/WelcomeDialog";
+import { useCinematicScroll } from "@/components/motion/useCinematicScroll";
 import type { SiteContent } from "@/lib/types";
 
 export const storefrontQueryOptions = queryOptions({
@@ -77,39 +78,7 @@ function HomePage() {
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
-  useEffect(() => {
-    const root = sectionsRef.current;
-    if (!root) return;
-    if (cms.theme.animationsEnabled === false) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let cleanup: (() => void) | null = null;
-    void (async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      gsap.registerPlugin(ScrollTrigger);
-      const ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: 28 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: "power2.out",
-              scrollTrigger: { trigger: el, start: "top 98%", once: true },
-            }
-          );
-        });
-      }, root);
-      cleanup = () => ctx.revert();
-    })();
-
-    return () => cleanup?.();
-  }, [cms.theme.animationsEnabled]);
+  useCinematicScroll(sectionsRef, cms.theme.animationsEnabled !== false && !previewMode, cms.sections);
 
   const handleSelectSection = (instanceId: string) => {
     setSelectedSectionId(instanceId);
@@ -122,7 +91,7 @@ function HomePage() {
   };
 
   return (
-    <div ref={sectionsRef} className="retail-storefront">
+    <div ref={sectionsRef} className="retail-storefront cinema-storefront">
       <WelcomeDialog cms={cms} />
       {cms.sections
         .filter((s) => s.visible)

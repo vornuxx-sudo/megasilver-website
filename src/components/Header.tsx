@@ -17,6 +17,7 @@ export function Header() {
   const { lang, setLang, cartCount, wishlist, setCartOpen } = useStore();
   const copy = t(lang);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const cinematic = pathname === "/";
   const checkAccessFn = useServerFn(checkAdminAccess);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -88,11 +89,11 @@ export function Header() {
 
   return (
     <>
-      {hdr?.showAnnouncement !== false && <>
+      {hdr?.showAnnouncement !== false && !cinematic && <>
         <div className="retail-delivery text-center px-4 py-2 text-[10px] font-medium uppercase">{cms?.captions?.deliveryInfo?.[lang] || announcement}</div>
         <div className="section-obsidian px-4 py-2 text-center text-[10px] uppercase"><Link to="/catalog">{announcement}</Link></div>
       </>}
-      <header className={`${hdr?.sticky === false ? "relative" : "sticky top-0"} retail-header z-40 border-b border-border bg-background`} style={{ backgroundColor: hdr?.bgColor || undefined, color: hdr?.textColor || undefined }}>
+      <header className={`${hdr?.sticky === false ? "relative" : "sticky top-0"} retail-header ${cinematic ? "cinema-header" : ""} z-40 border-b border-border bg-background`} style={{ backgroundColor: hdr?.bgColor || undefined, color: hdr?.textColor || undefined }}>
         <div className="retail-header-row">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
           <Link to="/" className="retail-brand" aria-label={brandName}>

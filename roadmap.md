@@ -19,3 +19,7 @@
 - [x] Match reference navigation, campaign layout, product rows, category photography, and footer while retaining Mega Silver branding and editable content.
 - [x] Add a dismissible welcome/sign-up window using the existing account flow; no sign-up discount.
 - [x] Verify category navigation, wishlist, account link, cart, and desktop/mobile layouts; preserve payment safeguards.
+
+## Cinematic scrolling storefront
+- [x] Replace retail campaign with scroll-linked jewelry imagery and sweeping collection photography using existing editable sections.
+- [x] Verify desktop/mobile scrolling, reduced motion, navigation, and cart; keep checkout unchanged.

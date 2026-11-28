@@ -24,7 +24,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import campaign from "@/assets/silver-campaign.png.asset.json";
 import { ProductCard } from "@/components/ProductCard";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { buildTelegramOrderLink } from "@/lib/format";
@@ -32,6 +31,7 @@ import { getLocalizedCategoryName, getLocalizedProductName } from "@/lib/cms-def
 import { t } from "@/locales/translations";
 import type { Category, HomeSectionConfig, Language, Product, SiteContent, StoreSettings } from "@/lib/types";
 import editorialSilver from "@/assets/editorial-silver.jpg";
+import heroJewelry from "@/assets/hero-jewelry.jpg";
 
 interface SectionRendererProps {
   section: HomeSectionConfig;
@@ -151,22 +151,23 @@ export function SectionRenderer({
 
   switch (section.id) {
     case "hero": {
-      const desktopImg = cfg.imageUrl || cms.images.heroUrl || campaign.url;
+      const desktopImg = cfg.imageUrl || cms.images.heroUrl || heroJewelry;
       const mobileImg = cfg.mobileImageUrl || desktopImg;
       const headline = cfg.title?.[lang] || (cms.captions.heroHeadline[lang] === "Timeless Beauty. Crafted to Last." ? "Mega Silver | SEREBRO 925" : cms.captions.heroHeadline[lang]);
       return (
-        <section {...wrapProps} style={customStyle} className={`retail-hero relative overflow-hidden ${cfg.customClass ?? ""} ${selectRing}`}>
+        <section {...wrapProps} style={customStyle} className={`cinema-hero ${cfg.customClass ?? ""} ${selectRing}`}>
           {badge}
-          <picture><source media="(max-width: 639px)" srcSet={mobileImg} /><img src={desktopImg} alt="Mega Silver 925 jewelry campaign" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-right" /></picture>
-          <div className="retail-hero-content relative z-10">
-            <p className="text-xs font-semibold uppercase">{cfg.subtitle?.[lang] || cms.captions.heroEyebrow[lang]}</p>
-            <h1 className="retail-hero-title mt-5 font-sans font-semibold uppercase">{headline}</h1>
-            <p className="retail-hero-description mt-4 text-sm">{cfg.body?.[lang] || cms.captions.heroSubheadline[lang]}</p>
-            <div className="retail-hero-links mt-7">
-              {categories.slice(0, 4).map(cat => <Button asChild key={cat.id} className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog" search={{ category: cat.slug }}>{getLocalizedCategoryName(cat, lang)}</Link></Button>)}
-              <Button asChild className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog" search={{ sort: "popular" }}>{copy.sections.bestSellers}</Link></Button>
-              <Button asChild className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog">{cfg.ctaLabel?.[lang] || cms.captions.heroCta[lang]}</Link></Button>
+          <div className="cinema-hero-stage">
+            <picture><source media="(max-width: 639px)" srcSet={mobileImg} /><img src={desktopImg} alt="Mega Silver 925 jewelry campaign" fetchPriority="high" className="cinema-hero-image" /></picture>
+            <div className="cinema-hero-top cinema-enter"><span>{cfg.subtitle?.[lang] || cms.captions.heroEyebrow[lang]}</span><span>01 / 925</span></div>
+            <div className="cinema-hero-copy">
+              <h1 className="cinema-hero-title cinema-enter">{headline === "Mega Silver | SEREBRO 925" ? <>Mega Silver<span>SEREBRO 925</span></> : headline}</h1>
+              <div className="cinema-hero-bottom cinema-enter">
+                <p>{cfg.body?.[lang] || cms.captions.heroSubheadline[lang]}</p>
+                <Button asChild variant="ghost" className="cinema-shop-link"><Link to="/catalog">{cfg.ctaLabel?.[lang] || cms.captions.heroCta[lang]}<ArrowRight /></Link></Button>
+              </div>
             </div>
+            <div className="cinema-hero-foot"><span>MEGA SILVER — SEREBRO 925</span><ArrowRight className="h-4 w-4 rotate-90" aria-hidden="true" /></div>
           </div>
         </section>
       );
@@ -178,37 +179,37 @@ export function SectionRenderer({
           {...wrapProps}
           data-reveal
           style={customStyle}
-          className={`retail-collections section-ivory ${padCls} ${cfg.customClass ?? ""} ${selectRing}`} 
+          className={`cinema-collections section-obsidian ${cfg.customClass ?? ""} ${selectRing}`} 
         >
           {badge}
-          <div className="store-container px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-editorial text-3xl font-normal tracking-wide text-foreground sm:text-5xl">
+          <div className="cinema-collections-stage">
+            <div className="cinema-collection-heading">
+              <span className="cinema-section-index">02 — 925</span>
+              <h2>
                 {cfg.title?.[lang] || cms.captions.collectionsTitle[lang] || copy.sections.featuredCollections}
               </h2>
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] uppercase text-foreground transition-colors hover:text-gold"
+                className="cinema-collection-all"
               >
                 {copy.sections.viewAll}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {categories.map((cat) => (
+            <div className="cinema-collection-window"><div className="cinema-collection-track">
+              {categories.map((cat, index) => (
                 <Link
                   key={cat.id}
                   to="/catalog"
                   search={{ category: cat.slug }}
-                  className="retail-category group flex flex-col"
+                  className="cinema-category group"
                 >
-                  <img src={products.find(p => p.category_id === cat.id)?.images[0]?.url || editorialSilver} alt={getLocalizedCategoryName(cat, lang)} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                  <span className="mt-4 text-xs font-medium uppercase underline underline-offset-4">
-                    {getLocalizedCategoryName(cat, lang)}
-                  </span>
+                  <div className="cinema-category-image"><img src={products.find(p => p.category_id === cat.id)?.images[0]?.url || editorialSilver} alt={getLocalizedCategoryName(cat, lang)} loading="lazy" /></div>
+                  <div className="cinema-category-label"><span>0{index + 1}</span><h3>{getLocalizedCategoryName(cat, lang)}</h3><ArrowRight /></div>
                 </Link>
               ))}
-            </div>
+            </div></div>
+            <div className="cinema-collection-line"><div className="cinema-collection-progress" /></div>
           </div>
         </section>
       );
@@ -290,7 +291,7 @@ export function SectionRenderer({
             <div className="overflow-hidden border border-ivory/10">
               <img src={img} alt={title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
             </div>
-            <div className={alignCls}>
+            <div className={`cinema-story-copy ${alignCls}`}>
               <p className="text-xs tracking-[0.26em] uppercase text-gold">
                 {cfg.subtitle?.[lang] || copy.sections.editorialEyebrow}
               </p>
