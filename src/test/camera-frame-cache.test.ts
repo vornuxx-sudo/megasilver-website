@@ -49,4 +49,20 @@ describe('Camera frame memory', () => {
     await vi.waitFor(() => expect(Boolean(cache.get(5))).toBe(true));
     cache.dispose();
   });
+
+  it('never returns an evicted closed bitmap after requesting a distant sheet', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => new Blob() })));
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => {
+      const bitmap = { width: 1024, height: 578, close: vi.fn(() => { bitmap.width = 0; bitmap.height = 0; }) };
+      return bitmap;
+    }));
+    const cache = new CameraFrameCache(['0', '1', '2', '3', '4', '5'], vi.fn());
+    cache.request(0);
+    await vi.waitFor(() => expect(cache.get(0)?.width).toBe(1024));
+    const evicted = cache.get(0);
+    cache.request(5, false);
+    expect(evicted?.width).toBe(0);
+    expect(cache.get(0)).toBeUndefined();
+    cache.dispose();
+  });
 });

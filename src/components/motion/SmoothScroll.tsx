@@ -11,9 +11,9 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
     let destroyLenis: (() => void) | null = null;
     let advance: ((time: number) => void) | undefined;
     const raf = (time: number) => {
+      if (active) rafId = requestAnimationFrame(raf);
       advance?.(time);
       emitAnimationFrame(time);
-      rafId = requestAnimationFrame(raf);
     };
     rafId = requestAnimationFrame(raf);
 

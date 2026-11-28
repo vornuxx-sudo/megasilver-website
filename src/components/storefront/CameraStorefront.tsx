@@ -58,7 +58,11 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       headerHeight = document.querySelector('.cinema-header')?.getBoundingClientRect().height ?? 64;
       panelHeight = cards[0]?.offsetHeight ?? 0;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      canvasEl.width = Math.round(W*dpr); canvasEl.height = Math.round(H*dpr);
+      const nextW = Math.round(W * dpr), nextH = Math.round(H * dpr);
+      if (canvasEl.width !== nextW || canvasEl.height !== nextH) {
+        canvasEl.width = nextW;
+        canvasEl.height = nextH;
+      }
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = mobile ? 'medium' : 'high'; dirty = true;
     };
@@ -93,7 +97,6 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       const targetFrame = Math.min(CAMERA_FRAME_COUNT-1, Math.floor(cameraTime(target)*CAMERA_FPS));
       const desiredSheet = fastScroll ? Math.floor(targetFrame/CAMERA_SHEET_FRAMES) : sheet;
       const wantNeighbors = !fastScroll;
-      const image = customFilm ? undefined : cache.get(sheet);
       if (!customFilm) {
         if (desiredSheet !== lastRequestedSheet || wantNeighbors !== lastRequestedNeighbors) {
           lastRequestedSheet = desiredSheet;
@@ -105,6 +108,7 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
         const time = playhead/20*film.duration;
         if (Math.abs(film.currentTime-time) > .04) film.currentTime = time;
       }
+      const image = customFilm ? undefined : cache.get(sheet);
       const moved = Math.abs(next - progress) > 1e-6;
       progress = next;
       const u = progress;
@@ -130,7 +134,7 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
         film.style.width=`${w}px`;film.style.height=`${h}px`;
         return;
       }
-      if(!image)return;
+      if(!image || image.width === 0 || image.height === 0)return;
       lastKey=key;dirty=false;
       const [fx,fy]=cameraFocal(playhead);
       const scale=Math.max(w/tileWidth,h/tileHeight);
@@ -143,7 +147,7 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       if (!fastScroll) {
         const following = Math.min(CAMERA_FRAME_COUNT-1,frame+1);
         const nextImage = cache.get(Math.floor(following/CAMERA_SHEET_FRAMES));
-        if (nextImage && exactFrame > frame) {
+        if (nextImage && nextImage.width > 0 && nextImage.height > 0 && exactFrame > frame) {
           ctx.globalAlpha = exactFrame-frame;
           draw(nextImage,following%CAMERA_SHEET_FRAMES);
           ctx.globalAlpha = 1;
