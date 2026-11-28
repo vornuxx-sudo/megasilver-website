@@ -394,20 +394,24 @@ export const placeOrder = createServerFn({ method: "POST" })
       throw new Error("Buyurtma berish uchun avval hisobingizga kiring / Please sign in to your account before placing an order.");
     }
 
-    // Separation of duties: delegated staff who can modify product prices or delivery fees
-    // cannot place self-checkout orders on their staff account.
-    const { data: staffMember } = await supabaseAdmin
-      .from("admin_members")
-      .select("role_level, permissions")
-      .eq("user_id", verifiedUserId)
-      .maybeSingle();
-    if (staffMember && staffMember.role_level !== "owner") {
-      const perms = (staffMember.permissions ?? {}) as Record<string, unknown>;
-      if (perms["products"] === true || perms["settings"] === true) {
-        throw new Error(
-          "Staff accounts with product pricing or settings access cannot place self-checkout orders."
-        );
-      }
+    // Separation of duties: store owner and staff accounts cannot place self-checkout orders.
+    const [{ data: staffMember }, { data: adminRole }] = await Promise.all([
+      supabaseAdmin
+        .from("admin_members")
+        .select("user_id")
+        .eq("user_id", verifiedUserId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", verifiedUserId)
+        .eq("role", "admin")
+        .maybeSingle(),
+    ]);
+    if (staffMember || adminRole) {
+      throw new Error(
+        "Store owner and staff accounts cannot place self-checkout orders. Please use a separate customer account."
+      );
     }
 
     // 1. Idempotency check to prevent duplicate submissions

@@ -621,6 +621,17 @@ export const reviewOrderPayment = createServerFn({ method: "POST" })
     const email = (context.claims as { email?: string })?.email ?? null;
     const staff = await assertPermission(context.supabase, context.userId, email, "payments");
 
+    const { data: targetOrder, error: fetchErr } = await context.supabase
+      .from("orders")
+      .select("id, user_id")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (fetchErr) throw new Error(fetchErr.message);
+    if (!targetOrder) throw new Error("Order not found");
+    if (targetOrder.user_id && targetOrder.user_id === context.userId) {
+      throw new Error("Forbidden: you cannot review or approve payment for your own order.");
+    }
+
     const updates: Database["public"]["Tables"]["orders"]["Update"] = {
       payment_status: data.decision,
       payment_reviewed_by: staff.email,
@@ -742,7 +753,8 @@ export const saveDraftSiteContent = createServerFn({ method: "POST" })
     if (data.savedThemes) {
       updates.saved_themes = data.savedThemes as unknown as Json;
     }
-    const { error } = await context.supabase.from("store_settings").update(updates).eq("id", 1);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("store_settings").update(updates).eq("id", 1);
     if (error) throw new Error(error.message);
     await logAdminActivity(context.supabase, staff, "site.draft_saved", "site_content", "1");
     return { ok: true };
@@ -753,7 +765,8 @@ export const discardDraftSiteContent = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const email = (context.claims as { email?: string })?.email ?? null;
     const staff = await assertPermission(context.supabase, context.userId, email, "design");
-    const { error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("store_settings")
       .update({ draft_site_content: null, updated_at: new Date().toISOString() })
       .eq("id", 1);
@@ -786,7 +799,8 @@ export const publishSiteContent = createServerFn({ method: "POST" })
       updates.saved_themes = data.savedThemes as unknown as Json;
     }
 
-    const { error } = await context.supabase.from("store_settings").update(updates).eq("id", 1);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("store_settings").update(updates).eq("id", 1);
     if (error) throw new Error(error.message);
 
     await context.supabase.from("site_versions").insert({
@@ -818,7 +832,8 @@ export const restoreSiteVersion = createServerFn({ method: "POST" })
     if (!versionRow) throw new Error("Version not found");
 
     const nextVersion = (current?.published_version ?? 1) + 1;
-    const { error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("store_settings")
       .update({
         site_content: versionRow.site_content,
