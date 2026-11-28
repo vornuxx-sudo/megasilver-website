@@ -8,6 +8,7 @@ import { SectionRenderer } from "@/components/storefront/SectionRenderer";
 import { WelcomeDialog } from "@/components/storefront/WelcomeDialog";
 import { useCinematicScroll } from "@/components/motion/useCinematicScroll";
 import type { SiteContent } from "@/lib/types";
+import { isBuilderPreviewMessage } from "@/lib/builder-preview";
 
 export const storefrontQueryOptions = queryOptions({
   queryKey: ["storefront"],
@@ -56,7 +57,6 @@ function HomePage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const isFramed = window.parent !== window;
-    setPreviewMode(isFramed);
     const onMsg = (ev: MessageEvent) => {
       if (ev.origin !== window.location.origin) return;
       const payload = ev.data as {
@@ -64,7 +64,8 @@ function HomePage() {
         content?: SiteContent;
         selectedSectionId?: string | null;
       } | null;
-      if (payload?.type === "MEGA_SILVER_PREVIEW" && payload.content) {
+      if (isBuilderPreviewMessage(ev.origin, window.location.origin, payload) && payload?.content) {
+        setPreviewMode(true);
         setPreviewCms(payload.content);
         if (payload.selectedSectionId !== undefined) {
           setSelectedSectionId(payload.selectedSectionId);

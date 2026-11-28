@@ -158,6 +158,7 @@ export interface SectionStyleConfig {
   height?: "compact" | "standard" | "tall";
   imageUrl?: string;
   mobileImageUrl?: string;
+  floatingImageUrl?: string;
   customClass?: string;
   productLimit?: number;
   gridColumns?: 2 | 3 | 4;

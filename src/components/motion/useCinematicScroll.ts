@@ -14,14 +14,19 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
       gsap.registerPlugin(ScrollTrigger);
       root.dataset['motion'] = 'on';
       const ctx = gsap.context(() => {
+        const headerOffset = () => document.querySelector(".cinema-header")?.getBoundingClientRect().height ?? 64;
         root.querySelectorAll<HTMLElement>(".cinema-hero").forEach(hero => {
           gsap.fromTo(hero.querySelector(".cinema-hero-image"), { scale: 1.04 }, {
-            scale: 1.32, yPercent: -5, ease: "none",
-            scrollTrigger: { trigger: hero, start: "top top+=76", end: "bottom top+=76", scrub: 1 },
+            scale: 1.45, yPercent: -10, ease: "none",
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.3 },
+          });
+          gsap.fromTo(hero.querySelector(".cinema-floating-jewel"), { yPercent: -25, xPercent: 12, rotation: -28, scale: 0.65 }, {
+            yPercent: () => window.innerWidth < 640 ? 4 : 48, xPercent: () => window.innerWidth < 640 ? 4 : -18, rotation: 42, scale: 1.15, ease: "none",
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.25, invalidateOnRefresh: true },
           });
           gsap.to(hero.querySelector(".cinema-hero-copy"), {
-            yPercent: -35, opacity: 0.15, ease: "none",
-            scrollTrigger: { trigger: hero, start: "top top+=76", end: "bottom center", scrub: 0.8 },
+            y: -20, ease: "none",
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.3 },
           });
           gsap.from(hero.querySelectorAll(".cinema-enter"), { y: 45, opacity: 0, stagger: 0.13, duration: 1.2, ease: "power3.out" });
         });
@@ -39,8 +44,8 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
         });
         root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(section => {
           if (section.classList.contains("cinema-collections")) return;
-          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 55, opacity: 0.25 }, {
-            y: 0, opacity: 1, stagger: 0.08, duration: 1,
+          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 55 }, {
+            y: 0, stagger: 0.08, duration: 1,
             scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub: 0.6 },
           });
           if (section.classList.contains("retail-story")) {

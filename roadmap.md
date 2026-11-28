@@ -23,3 +23,4 @@
 ## Cinematic scrolling storefront
 - [x] Replace retail campaign with scroll-linked jewelry imagery and sweeping collection photography using existing editable sections.
 - [x] Verify desktop/mobile scrolling, reduced motion, navigation, and cart; keep checkout unchanged.
+- [x] Fix framed-preview motion, add a scroll-following jewelry object with owner-editable imagery, and improve text visibility.

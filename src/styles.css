@@ -333,6 +333,8 @@
 .cinema-hero { position:relative; background:var(--obsidian); color:var(--ivory); }
 .cinema-hero-stage { position:relative; height:calc(88svh - 76px); min-height:500px; overflow:hidden; }
 .cinema-hero-image { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; object-position:center 43%; transform-origin:65% 45%; }
+.cinema-floating-jewel { position:absolute; right:8%; top:15%; width:360px; aspect-ratio:1; z-index:1; pointer-events:none; mix-blend-mode:screen; }
+.cinema-floating-jewel img { width:100%; height:100%; object-fit:contain; }
 .cinema-hero-stage::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,color-mix(in oklab,var(--obsidian) 15%,transparent),transparent 50%,color-mix(in oklab,var(--obsidian) 90%,transparent)); }
 .cinema-hero-top { position:absolute; top:30px; inset-inline:40px; display:flex; justify-content:space-between; gap:24px; font-size:10px; text-transform:uppercase; z-index:2; }
 .cinema-hero-copy { position:absolute; inset-inline:40px; bottom:64px; z-index:2; }
@@ -343,7 +345,7 @@
 .cinema-shop-link { color:var(--ivory); border-bottom:1px solid var(--silver); border-radius:0; padding:12px 0; font-size:12px; gap:36px; height:auto; white-space:normal; text-align:left; }
 .cinema-shop-link:hover { background:transparent; color:var(--gold); }
 .cinema-hero-foot { position:absolute; bottom:22px; inset-inline:40px; z-index:2; display:flex; justify-content:space-between; font-size:9px; color:var(--silver); }
-.cinema-storefront[data-motion="on"] .cinema-hero { height:155svh; }
+.cinema-storefront[data-motion="on"] .cinema-hero { height:190svh; }
 .cinema-storefront[data-motion="on"] .cinema-hero-stage { position:sticky; top:76px; }
 .cinema-storefront .section-obsidian.cinema-collections { position:relative; background:var(--obsidian); color:var(--ivory); }
 .cinema-collections-stage { padding:34px 0 30px; overflow:hidden; }
@@ -373,7 +375,7 @@
 .cinema-storefront .retail-story .store-container { display:block; position:relative; padding:0; max-width:none; min-height:80svh; }
 .cinema-storefront .retail-story .store-container > div:first-child { position:absolute; inset:0; border:0; }
 .cinema-storefront .retail-story img { width:100%; height:100%; object-fit:cover; }
-.cinema-storefront .retail-story .store-container::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,color-mix(in oklab,var(--obsidian) 90%,transparent),color-mix(in oklab,var(--obsidian) 15%,transparent)); }
+.cinema-storefront .retail-story .store-container::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,color-mix(in oklab,var(--obsidian) 96%,transparent),color-mix(in oklab,var(--obsidian) 60%,transparent)); }
 .cinema-storefront .cinema-story-copy { position:relative; z-index:1; padding:120px 60px; max-width:650px; }
 .cinema-storefront .retail-story h2 { font-size:56px; color:var(--ivory); }
 .cinema-storefront .retail-story p,.cinema-storefront .retail-story a { color:var(--ivory); border-color:var(--silver); }
@@ -385,6 +387,7 @@
   .cinema-category-image { height:350px; }
 }
 @media (max-width:639px) {
+  .cinema-floating-jewel { width:190px; top:8%; right:5%; }
   .cinema-hero-stage { height:calc(89svh - 64px); min-height:460px; }
   .cinema-hero-image { object-position:57% center; }
   .cinema-hero-top { top:22px; inset-inline:20px; font-size:8px; }
@@ -392,7 +395,7 @@
   .cinema-hero-title { font-size:49px; line-height:1; }
   .cinema-hero-title span { font-size:11px; margin-top:12px; }
   .cinema-hero-bottom { display:block; margin-top:18px; }
-  .cinema-hero-bottom p { font-size:11px; max-width:300px; }
+  .cinema-hero-bottom p { font-size:13px; max-width:300px; color:var(--ivory); }
   .cinema-shop-link { margin-top:15px; font-size:11px; padding:10px 0; gap:30px; }
   .cinema-hero-foot { inset-inline:20px; font-size:8px; }
   .cinema-collection-heading { margin-inline:20px; gap:12px; padding-bottom:22px; }
