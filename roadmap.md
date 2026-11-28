@@ -35,3 +35,7 @@
 - [x] Remove missing-frame jumps, synchronize film and panels, and stabilize framing during scrolling.
 - [x] Improve frame rendering, shorten the pinned sequence, and replace the rapid rewind with a calm ending.
 - [x] Verify slow/fast/reverse scrolling, mobile layout, reduced motion, and the cart.
+
+## Clean contact footer reference
+- [x] Rebuild the shared footer as a split editorial contact section with lightweight moving light, fitted SVG lettering, and real Mega Silver contact links.
+- [x] Verify owner-editable content, Telegram/phone/navigation actions, desktop/mobile layouts, reduced motion, and preview health.

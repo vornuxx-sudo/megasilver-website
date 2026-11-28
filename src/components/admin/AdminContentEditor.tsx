@@ -226,6 +226,9 @@ export function AdminContentEditor({
               ["editorialTitle", "Brand Story Title"],
               ["aboutTitle", "About / Authenticity Title"],
               ["careTitle", "Jewelry Care Title"],
+              ["footerHeadline", "Footer Headline"],
+              ["footerAccent", "Footer Accent Line"],
+              ["footerCta", "Footer Contact Button"],
               ["footerTagline", "Footer Tagline"],
             ] as const
           ).map(([key, label]) => (

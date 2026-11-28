@@ -270,6 +270,21 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       ru: "Бутик украшений из серебра 925 пробы и золотого оттенка в Самарканде.",
       en: "925 sterling silver and gold-tone fine jewelry boutique in Samarkand, Uzbekistan.",
     },
+    footerHeadline: {
+      uz: "Nafislik har bir",
+      ru: "Ваша история —",
+      en: "A little silver.",
+    },
+    footerAccent: {
+      uz: "detalda.",
+      ru: "в каждой детали.",
+      en: "A lot of you.",
+    },
+    footerCta: {
+      uz: "Telegramda yozish",
+      ru: "Написать в Telegram",
+      en: "Chat on Telegram",
+    },
   },
   sections: DEFAULT_SECTIONS,
   codeOverrides: DEFAULT_CODE_OVERRIDES,
@@ -436,6 +451,18 @@ export function mergeSiteContent(raw: unknown): SiteContent {
       footerTagline: {
         ...DEFAULT_SITE_CONTENT.captions.footerTagline,
         ...(partial.captions?.footerTagline ?? {}),
+      },
+      footerHeadline: {
+        ...DEFAULT_SITE_CONTENT.captions.footerHeadline,
+        ...(partial.captions?.footerHeadline ?? {}),
+      },
+      footerAccent: {
+        ...DEFAULT_SITE_CONTENT.captions.footerAccent,
+        ...(partial.captions?.footerAccent ?? {}),
+      },
+      footerCta: {
+        ...DEFAULT_SITE_CONTENT.captions.footerCta,
+        ...(partial.captions?.footerCta ?? {}),
       },
     },
     sections: mergedSections,

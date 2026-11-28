@@ -236,6 +236,9 @@ export interface SiteContent {
     deliveryInfo: TrilingualText;
     returnPolicy: TrilingualText;
     footerTagline: TrilingualText;
+    footerHeadline: TrilingualText;
+    footerAccent: TrilingualText;
+    footerCta: TrilingualText;
   };
   sections: HomeSectionConfig[];
   codeOverrides?: BuilderCodeOverrides;

@@ -172,6 +172,23 @@ export function BuilderSectionInspector({
             className="w-full border border-border bg-ivory p-2.5"
           />
         </div>
+        {(["footerHeadline", "footerAccent", "footerCta"] as const).map((key) => (
+          <div key={key}>
+            <label className="text-[11px] uppercase text-muted-foreground">
+              {key === "footerHeadline" ? "Footer Headline" : key === "footerAccent" ? "Footer Accent Line" : "Footer Contact Button"} ({editLang.toUpperCase()})
+            </label>
+            <input
+              value={draft.captions[key][editLang]}
+              onChange={(e) =>
+                onChangeDraft({
+                  ...draft,
+                  captions: { ...draft.captions, [key]: { ...draft.captions[key], [editLang]: e.target.value } },
+                })
+              }
+              className="mt-1 w-full border border-border bg-ivory px-2.5 py-2"
+            />
+          </div>
+        ))}
         <div>
           <label className="text-[11px] uppercase text-muted-foreground">Footer Background</label>
           <div className="mt-1 flex gap-1.5">
