@@ -5,6 +5,7 @@ import { getStorefrontData } from "@/lib/store.functions";
 import { useStore } from "@/storefront/StoreContext";
 import { applyCustomCss, applyStoreTheme } from "@/lib/theme-engine";
 import { SectionRenderer } from "@/components/storefront/SectionRenderer";
+import { WelcomeDialog } from "@/components/storefront/WelcomeDialog";
 import type { SiteContent } from "@/lib/types";
 
 export const storefrontQueryOptions = queryOptions({
@@ -99,7 +100,7 @@ function HomePage() {
               y: 0,
               duration: 0.8,
               ease: "power2.out",
-              scrollTrigger: { trigger: el, start: "top 86%", once: true },
+              scrollTrigger: { trigger: el, start: "top 98%", once: true },
             }
           );
         });
@@ -121,7 +122,8 @@ function HomePage() {
   };
 
   return (
-    <div ref={sectionsRef}>
+    <div ref={sectionsRef} className="retail-storefront">
+      <WelcomeDialog cms={cms} />
       {cms.sections
         .filter((s) => s.visible)
         .map((section, idx) => {

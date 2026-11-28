@@ -12,12 +12,16 @@ export function Footer() {
   const { lang } = useStore();
   const copy = t(lang);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [previewCms, setPreviewCms] = useState<SiteContent | null>(null);
-  const { data: storeData } = useQuery({
+  const { data: queriedStoreData } = useQuery({
     queryKey: ["storefront"],
     queryFn: () => getStorefrontData(),
     staleTime: 30_000,
   });
+
+  const storeData = hydrated ? queriedStoreData : undefined;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -44,7 +48,7 @@ export function Footer() {
 
   return (
     <footer
-      className="section-obsidian border-t border-ivory/10 pb-24 pt-16 md:pb-12"
+      className="retail-footer border-t border-border pb-10 pt-12"
       style={{
         backgroundColor: ftr?.bgColor || undefined,
         color: ftr?.textColor || undefined,
@@ -57,38 +61,38 @@ export function Footer() {
               <img
                 src={cms?.codeOverrides?.headerConfig?.logoUrl || logoAsset.url}
                 alt={storeData?.settings?.brand_name || "Mega Silver | SEREBRO 925"}
-                className={`h-24 w-auto max-w-full object-contain ${cms?.codeOverrides?.headerConfig?.logoUrl ? "" : "invert"}`}
+                className={`h-24 w-auto max-w-full object-contain`}
                 loading="lazy"
               />
             </Link>
-            <p className="mt-1 text-xs tracking-[0.28em] text-gold uppercase">SEREBRO 925</p>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-silver/80">
+            <p className="mt-1 text-xs tracking-[0.28em] text-foreground uppercase">SEREBRO 925</p>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-foreground/75">
               {cms?.captions?.footerTagline?.[lang] || copy.footer.tagline}
             </p>
           </div>
 
           <div>
-            <h3 className="font-sans text-xs font-semibold tracking-[0.2em] uppercase text-gold">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.2em] uppercase text-foreground">
               {copy.footer.navigation}
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-silver/80">
+            <ul className="mt-4 space-y-3 text-sm text-foreground/75">
               <li>
-                <Link to="/" className="transition-colors hover:text-ivory">
+                <Link to="/" className="transition-colors hover:text-foreground">
                   {copy.nav.home}
                 </Link>
               </li>
               <li>
-                <Link to="/catalog" className="transition-colors hover:text-ivory">
+                <Link to="/catalog" className="transition-colors hover:text-foreground">
                   {copy.nav.catalog}
                 </Link>
               </li>
               <li>
-                <Link to="/wishlist" className="transition-colors hover:text-ivory">
+                <Link to="/wishlist" className="transition-colors hover:text-foreground">
                   {copy.nav.wishlist}
                 </Link>
               </li>
               <li>
-                <Link to="/account" className="transition-colors hover:text-ivory">
+                <Link to="/account" className="transition-colors hover:text-foreground">
                   {lang === "ru" ? "Личный кабинет" : lang === "en" ? "Account & Orders" : "Shaxsiy hisob"}
                 </Link>
               </li>
@@ -96,29 +100,29 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-sans text-xs font-semibold tracking-[0.2em] uppercase text-gold">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.2em] uppercase text-foreground">
               {copy.footer.contact}
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-silver/80">
+            <ul className="mt-4 space-y-3 text-sm text-foreground/75">
               <li className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-gold shrink-0" />
+                <MapPin className="h-4 w-4 text-foreground shrink-0" />
                 <span>{copy.footer.location}</span>
               </li>
               <li>
                 <a
                   href={`tel:${phonePrimary.replace(/[^\d+]/g, "")}`}
-                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                  className="flex items-center gap-2.5 transition-colors hover:text-foreground"
                 >
-                  <Phone className="h-4 w-4 text-gold shrink-0" />
+                  <Phone className="h-4 w-4 text-foreground shrink-0" />
                   <span>{phonePrimary}</span>
                 </a>
               </li>
               <li>
                 <a
                   href={`tel:${phoneSecondary.replace(/[^\d+]/g, "")}`}
-                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                  className="flex items-center gap-2.5 transition-colors hover:text-foreground"
                 >
-                  <Phone className="h-4 w-4 text-gold shrink-0" />
+                  <Phone className="h-4 w-4 text-foreground shrink-0" />
                   <span>{phoneSecondary}</span>
                 </a>
               </li>
@@ -127,9 +131,9 @@ export function Footer() {
                   href={instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                  className="flex items-center gap-2.5 transition-colors hover:text-foreground"
                 >
-                  <Instagram className="h-4 w-4 text-gold shrink-0" />
+                  <Instagram className="h-4 w-4 text-foreground shrink-0" />
                   <span>@mega_silver_uz</span>
                 </a>
               </li>
@@ -138,9 +142,9 @@ export function Footer() {
                   href={telegramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                  className="flex items-center gap-2.5 transition-colors hover:text-foreground"
                 >
-                  <Send className="h-4 w-4 text-gold shrink-0" />
+                  <Send className="h-4 w-4 text-foreground shrink-0" />
                   <span>t.me/Megaasilver</span>
                 </a>
               </li>
@@ -149,9 +153,9 @@ export function Footer() {
                   href={youtubeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2.5 transition-colors hover:text-ivory"
+                  className="flex items-center gap-2.5 transition-colors hover:text-foreground"
                 >
-                  <Youtube className="h-4 w-4 text-gold shrink-0" />
+                  <Youtube className="h-4 w-4 text-foreground shrink-0" />
                   <span>YouTube @mega_silver_uz</span>
                 </a>
               </li>
@@ -159,7 +163,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-muted-foreground sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>
             {ftr?.copyrightText ||
               `© ${new Date().getFullYear()} Mega Silver | SEREBRO 925. ${copy.footer.rights}`}

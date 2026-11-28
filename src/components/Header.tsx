@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Home, LayoutGrid, ShieldCheck, ShoppingBag, User } from "lucide-react";
+import { Heart, Menu, Search, ShieldCheck, ShoppingBag, User, X } from "lucide-react";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,22 +9,29 @@ import { checkAdminAccess } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { getStorefrontData } from "@/lib/store.functions";
 import type { SiteContent } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { getLocalizedCategoryName } from "@/lib/cms-defaults";
 import logoAsset from "@/assets/mega-silver-logo.png.asset.json";
 
 export function Header() {
-  const { lang, setLang, cartCount, wishlist, setCartOpen, telegram } = useStore();
+  const { lang, setLang, cartCount, wishlist, setCartOpen } = useStore();
   const copy = t(lang);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const checkAccessFn = useServerFn(checkAdminAccess);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isStaff, setIsStaff] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [previewCms, setPreviewCms] = useState<SiteContent | null>(null);
 
-  const { data: storeData } = useQuery({
+  const { data: queriedStoreData } = useQuery({
     queryKey: ["storefront"],
     queryFn: () => getStorefrontData(),
     staleTime: 30_000,
   });
+
+  const storeData = hydrated ? queriedStoreData : undefined;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -81,193 +88,41 @@ export function Header() {
 
   return (
     <>
-      {hdr?.showAnnouncement !== false && (
-        <div className="section-obsidian border-b border-ivory/10 px-4 py-2 text-center text-[11px] tracking-[0.18em] uppercase text-silver">
-        <div className="store-container flex items-center justify-between gap-2">
-          <span className="hidden lg:inline text-gold">
-            {cms?.contacts.phonePrimary || "+998 97 612 77 72"} · {cms?.contacts.phoneSecondary || "+998 90 464 77 72"}
-          </span>
-          <p className="mx-auto truncate">{announcement}</p>
-          <span className="hidden sm:inline text-silver">
-            {storeData?.settings.instagram_handle || "@mega_silver_uz"}
-          </span>
-        </div>
-      </div>
-      )}
-
-      <header
-        className={`${hdr?.sticky === false ? "relative" : "sticky top-0"} z-40 border-b border-border bg-ivory/95 backdrop-blur-md`}
-        style={{
-          backgroundColor: hdr?.bgColor || undefined,
-          color: hdr?.textColor || undefined,
-        }}
-      >
-        <div className="store-container flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
-          <Link to="/" className="flex shrink-0 flex-col leading-none group" aria-label={brandName}>
-              <img
-                src={hdr?.logoUrl || logoAsset.url}
-                alt={brandName}
-                style={hdr?.logoUrl ? { height: `${hdr.logoHeightPx || 32}px` } : undefined}
-                className="h-12 w-auto max-w-28 object-contain lg:h-16"
-              />
+      {hdr?.showAnnouncement !== false && <>
+        <div className="retail-delivery text-center px-4 py-2 text-[10px] font-medium uppercase">{cms?.captions?.deliveryInfo?.[lang] || announcement}</div>
+        <div className="section-obsidian px-4 py-2 text-center text-[10px] uppercase"><Link to="/catalog">{announcement}</Link></div>
+      </>}
+      <header className={`${hdr?.sticky === false ? "relative" : "sticky top-0"} retail-header z-40 border-b border-border bg-background`} style={{ backgroundColor: hdr?.bgColor || undefined, color: hdr?.textColor || undefined }}>
+        <div className="retail-header-row">
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
+          <Link to="/" className="retail-brand" aria-label={brandName}>
+            <img src={hdr?.logoUrl || logoAsset.url} alt={brandName} className="h-12 w-auto max-w-24 object-contain" style={hdr?.logoUrl ? { height: `${hdr.logoHeightPx || 32}px` } : undefined} />
+            <span className="hidden xl:block text-lg font-medium">{brandName}</span>
           </Link>
-
-          <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
-            <Link
-              to="/"
-              className="text-xs font-medium tracking-[0.16em] uppercase text-foreground/80 transition-colors hover:text-foreground [&.active]:text-foreground [&.active]:underline [&.active]:underline-offset-8"
-            >
-              {navHome}
-            </Link>
-            <Link
-              to="/catalog"
-              className="text-xs font-medium tracking-[0.16em] uppercase text-foreground/80 transition-colors hover:text-foreground [&.active]:text-foreground [&.active]:underline [&.active]:underline-offset-8"
-            >
-              {navCatalog}
-            </Link>
-            <Link
-              to="/wishlist"
-              className="text-xs font-medium tracking-[0.16em] uppercase text-foreground/80 transition-colors hover:text-foreground [&.active]:text-foreground [&.active]:underline [&.active]:underline-offset-8"
-            >
-              {navWishlist}
-            </Link>
-            {isStaff && (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.16em] uppercase text-gold transition-colors hover:text-foreground"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {copy.nav.admin}
-              </Link>
-            )}
+          <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 items-center gap-5 lg:flex">
+            <Link to="/catalog" search={{ sort: "newest" }} className="retail-nav-link">{lang === "en" ? "NEW IN" : lang === "ru" ? "НОВИНКИ" : "YANGILIKLAR"}</Link>
+            {storeData?.categories.slice(0, 5).map(cat => <Link key={cat.id} to="/catalog" search={{ category: cat.slug }} className="retail-nav-link">{getLocalizedCategoryName(cat, lang)}</Link>)}
+            <Link to="/catalog" className="retail-nav-link">{navCatalog}</Link>
           </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            {telegram.isTelegram && (
-              <span className="hidden rounded-sm border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] tracking-wider uppercase text-obsidian sm:inline-block">
-                Telegram
-              </span>
-            )}
-
-            <div
-              role="group"
-              aria-label="Language"
-              className="flex items-center border border-border bg-card p-0.5 text-[11px] font-medium"
-            >
-              {(["uz", "ru", "en"] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLang(code)}
-                  className={`px-2 py-1 uppercase tracking-wider transition-colors ${
-                    lang === code ? "bg-obsidian text-ivory" : "text-muted-foreground hover:text-obsidian"
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-
-            <Link
-              to="/wishlist"
-              aria-label={copy.nav.wishlist}
-              className="relative hidden h-10 w-10 items-center justify-center text-obsidian transition-colors hover:text-gold md:inline-flex"
-            >
-              <Heart className="h-5 w-5 stroke-[1.5]" />
-              {wishlist.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-obsidian">
-                  {wishlist.length}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              to="/account"
-              aria-label={userEmail ? "Account" : "Sign in"}
-              className="inline-flex h-10 items-center gap-1.5 border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:border-gold"
-            >
-              <User className="h-4 w-4 stroke-[1.6]" />
-              <span className="hidden lg:inline max-w-[110px] truncate">
-                {userEmail ? userEmail.split("@")[0] : lang === "ru" ? "Войти" : lang === "en" ? "Sign In" : "Kirish"}
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              aria-label={copy.nav.cart}
-              className="store-btn-primary relative inline-flex h-10 items-center gap-2 px-3.5 text-xs font-medium tracking-[0.14em] uppercase"
-            >
-              <ShoppingBag className="h-4 w-4 stroke-[1.6]" />
-              <span className="hidden sm:inline">{copy.nav.cart}</span>
-              {cartCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-obsidian">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+          <div className="flex items-center gap-0.5 sm:gap-2">
+            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/catalog" aria-label={copy.nav.searchPlaceholder}><Search /></Link></Button>
+            <select aria-label="Language" value={lang} onChange={event => { const value = event.target.value; if (value === "uz" || value === "ru" || value === "en") setLang(value); }} className="retail-language text-[10px] uppercase bg-transparent">
+              <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
+            </select>
+            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/account" aria-label={userEmail ? "Account" : "Sign in"}><User /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/wishlist" aria-label={navWishlist}><Heart /><span className="sr-only">{wishlist.length}</span></Link></Button>
+            <Button variant="ghost" size="icon" onClick={() => setCartOpen(true)} aria-label={copy.nav.cart} className="relative"><ShoppingBag />{cartCount > 0 && <span className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{cartCount}</span>}</Button>
+            {isStaff && <Button asChild variant="ghost" size="icon"><Link to="/admin" aria-label={copy.nav.admin}><ShieldCheck /></Link></Button>}
           </div>
         </div>
+        {menuOpen && <nav aria-label="Mobile navigation" className="retail-mobile-menu border-t border-border bg-background p-5 lg:hidden">
+          <Link to="/" onClick={() => setMenuOpen(false)}>{navHome}</Link>
+          <Link to="/catalog" onClick={() => setMenuOpen(false)}>{navCatalog}</Link>
+          {storeData?.categories.map(cat => <Link key={cat.id} to="/catalog" search={{ category: cat.slug }} onClick={() => setMenuOpen(false)}>{getLocalizedCategoryName(cat, lang)}</Link>)}
+          <Link to="/wishlist" onClick={() => setMenuOpen(false)}><Heart className="h-4 w-4" />{navWishlist}</Link>
+          <Link to="/account" onClick={() => setMenuOpen(false)}><User className="h-4 w-4" />{lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob"}</Link>
+        </nav>}
       </header>
-
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-ivory/95 backdrop-blur-md md:hidden"
-      >
-        <div className="grid grid-cols-5 pt-2 text-[10px] tracking-wider uppercase">
-          <Link
-            to="/"
-            className={`flex flex-col items-center gap-1 py-1 ${
-              pathname === "/" ? "text-obsidian font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            <Home className="h-5 w-5 stroke-[1.6]" />
-            <span>{copy.nav.home}</span>
-          </Link>
-          <Link
-            to="/catalog"
-            className={`flex flex-col items-center gap-1 py-1 ${
-              pathname.startsWith("/catalog") ? "text-obsidian font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            <LayoutGrid className="h-5 w-5 stroke-[1.6]" />
-            <span>{copy.nav.catalog}</span>
-          </Link>
-          <Link
-            to="/wishlist"
-            className={`relative flex flex-col items-center gap-1 py-1 ${
-              pathname.startsWith("/wishlist") ? "text-obsidian font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            <Heart className="h-5 w-5 stroke-[1.6]" />
-            <span>{copy.nav.wishlist}</span>
-            {wishlist.length > 0 && (
-              <span className="absolute right-4 top-0.5 h-2 w-2 rounded-full bg-gold" />
-            )}
-          </Link>
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative flex flex-col items-center gap-1 py-1 text-muted-foreground"
-          >
-            <ShoppingBag className="h-5 w-5 stroke-[1.6]" />
-            <span>{copy.nav.cart}</span>
-            {cartCount > 0 && (
-              <span className="absolute right-4 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-obsidian">
-                {cartCount}
-              </span>
-            )}
-          </button>
-          <Link
-            to={isStaff ? "/admin" : "/account"}
-            className="flex flex-col items-center gap-1 py-1 text-muted-foreground"
-          >
-            {isStaff ? <ShieldCheck className="h-5 w-5 stroke-[1.6]" /> : <User className="h-5 w-5 stroke-[1.6]" />}
-            <span>{isStaff ? copy.nav.admin : lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob"}</span>
-          </Link>
-        </div>
-      </nav>
     </>
   );
 }

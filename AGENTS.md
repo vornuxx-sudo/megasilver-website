@@ -30,3 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Storefront header and footer share the uploaded logo asset as their fallback and honor the builder's logo override so branding remains owner-editable.
+
+- The reference-inspired storefront reuses CMS sections, shared product cards and existing account/checkout flows; presentation must not invent promotions or bypass payment review.
+- The welcome dialog sends visitors to the existing account flow rather than collecting unconnected newsletter emails; section settings provide owner-editable imagery and copy.

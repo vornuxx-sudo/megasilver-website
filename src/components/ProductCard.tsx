@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingBag } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatUZS, getMetalLabel, resolveProductImageUrl } from "@/lib/format";
@@ -26,8 +27,8 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex flex-col bg-card border border-border/70 transition-colors duration-300 hover:border-gold/60">
-      <div className="relative aspect-square overflow-hidden bg-secondary">
+    <article className="retail-product group flex flex-col">
+      <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
         <Link to="/product/$slug" params={{ slug: product.slug }} className="block h-full w-full">
           <img
             src={imageUrl}
@@ -42,7 +43,7 @@ export function ProductCard({ product }: { product: Product }) {
             {product.badges.slice(0, 2).map((badge) => (
               <span
                 key={badge}
-                className="bg-obsidian/85 px-2 py-0.5 text-[10px] tracking-[0.14em] uppercase text-ivory"
+                className="bg-card/90 px-2 py-1 text-[9px] text-foreground"
               >
                 {badge}
               </span>
@@ -50,30 +51,30 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => toggleWishlist(product.id)}
           aria-label={copy.nav.wishlist}
-          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center bg-ivory/90 text-obsidian transition-colors hover:bg-ivory"
+          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center text-foreground transition-colors hover:bg-card/60"
         >
           <Heart
             className={`h-4 w-4 stroke-[1.6] ${wishlisted ? "fill-gold text-gold" : "text-obsidian"}`}
           />
-        </button>
+        </Button>
 
         {!outOfStock && (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={handleQuickAdd}
-            className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 bg-obsidian/92 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ivory opacity-0 transition-all duration-300 group-hover:opacity-100 focus:opacity-100"
+            className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 bg-obsidian/92 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ivory opacity-100 transition-all duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             {copy.product.addToCart}
-          </button>
+          </Button>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col justify-between pt-3 pb-5">
         <div>
           <p className="text-[10px] tracking-[0.16em] uppercase text-muted-foreground">
             {getMetalLabel(product.metal_type, lang)}
@@ -81,15 +82,15 @@ export function ProductCard({ product }: { product: Product }) {
           <Link
             to="/product/$slug"
             params={{ slug: product.slug }}
-            className="mt-1 block font-editorial text-lg leading-snug text-obsidian transition-colors hover:text-gold sm:text-xl"
+            className="mt-1 block text-xs font-medium leading-relaxed text-foreground hover:underline sm:text-sm"
           >
             {name}
           </Link>
         </div>
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold text-obsidian sm:text-base">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="text-xs font-medium text-foreground sm:text-sm">
               {formatUZS(product.price_uzs, lang)}
             </span>
             {product.original_price_uzs && product.original_price_uzs > product.price_uzs && (

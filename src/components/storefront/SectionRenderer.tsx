@@ -1,7 +1,9 @@
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Car,
   ExternalLink,
   Instagram,
@@ -21,15 +23,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import campaign from "@/assets/silver-campaign.png.asset.json";
 import { ProductCard } from "@/components/ProductCard";
-import { SplitText } from "@/components/motion/SplitText";
-import { ShinyText } from "@/components/motion/ShinyText";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { buildTelegramOrderLink } from "@/lib/format";
 import { getLocalizedCategoryName, getLocalizedProductName } from "@/lib/cms-defaults";
 import { t } from "@/locales/translations";
 import type { Category, HomeSectionConfig, Language, Product, SiteContent, StoreSettings } from "@/lib/types";
-import heroImage from "@/assets/hero-jewelry.jpg";
 import editorialSilver from "@/assets/editorial-silver.jpg";
 
 interface SectionRendererProps {
@@ -56,18 +57,6 @@ const ALIGN_CLASS: Record<"left" | "center" | "right", string> = {
   right: "text-right ml-auto",
 };
 
-const HEIGHT_CLASS: Record<"compact" | "standard" | "tall", string> = {
-  compact: "min-h-[58vh]",
-  standard: "min-h-[82vh]",
-  tall: "min-h-[94vh]",
-};
-
-function pickGridCols(cols?: 2 | 3 | 4): string {
-  if (cols === 2) return "grid-cols-2";
-  if (cols === 3) return "grid-cols-2 lg:grid-cols-3";
-  return "grid-cols-2 sm:gap-6 lg:grid-cols-4";
-}
-
 export function SectionRenderer({
   section,
   cms,
@@ -80,6 +69,7 @@ export function SectionRenderer({
   onSelect,
 }: SectionRendererProps) {
   const copy = t(lang);
+  const railRef = useRef<HTMLDivElement>(null);
   const cfg = section.settings ?? {};
   const instanceId = section.instanceId || section.id;
   const padCls = cfg.paddingY ? PADDING_CLASS[cfg.paddingY] : "store-section";
@@ -161,61 +151,21 @@ export function SectionRenderer({
 
   switch (section.id) {
     case "hero": {
-      const desktopImg = cfg.imageUrl || cms.images.heroUrl || heroImage;
+      const desktopImg = cfg.imageUrl || cms.images.heroUrl || campaign.url;
       const mobileImg = cfg.mobileImageUrl || desktopImg;
-      const headline = cfg.title?.[lang] || cms.captions.heroHeadline[lang];
-      const sub = cfg.subtitle?.[lang] || cms.captions.heroSubheadline[lang];
-      const ctaLabel = cfg.ctaLabel?.[lang] || cms.captions.heroCta[lang];
-      const ctaHref = cfg.ctaHref || cms.captions.heroCtaHref || "/catalog";
-      const overlay = cfg.overlayOpacity ?? 0.55;
-      const heightCls = HEIGHT_CLASS[cfg.height ?? "standard"];
+      const headline = cfg.title?.[lang] || (cms.captions.heroHeadline[lang] === "Timeless Beauty. Crafted to Last." ? "Mega Silver | SEREBRO 925" : cms.captions.heroHeadline[lang]);
       return (
-        <section
-          {...wrapProps}
-          style={customStyle}
-          className={`section-obsidian relative flex ${heightCls} items-end overflow-hidden sm:items-center ${cfg.customClass ?? ""} ${selectRing}`}
-        >
+        <section {...wrapProps} style={customStyle} className={`retail-hero relative overflow-hidden ${cfg.customClass ?? ""} ${selectRing}`}>
           {badge}
-          <img
-            src={desktopImg}
-            alt={headline}
-            className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center opacity-75"
-          />
-          <img
-            src={mobileImg}
-            alt={headline}
-            className="block sm:hidden absolute inset-0 h-full w-full object-cover object-center opacity-75"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(to top, rgba(10,10,12,${Math.min(0.95, overlay + 0.3)}), rgba(10,10,12,${overlay}), rgba(10,10,12,${Math.max(0.15, overlay - 0.25)}))`,
-            }}
-          />
-          <div className="store-container relative z-10 w-full px-4 py-16 sm:px-6 lg:py-24">
-            <div className={`max-w-2xl ${alignCls}`}>
-              <p className="text-xs font-medium tracking-[0.28em] uppercase">
-                <ShinyText>{cms.captions.heroEyebrow[lang]}</ShinyText>
-              </p>
-              <h1 className="mt-5 font-editorial text-5xl font-normal leading-[1.04] tracking-tight text-ivory sm:text-6xl lg:text-7xl">
-                <SplitText text={headline} />
-              </h1>
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-silver/90 sm:text-lg">{sub}</p>
-              <div
-                className={`mt-9 flex flex-wrap items-center gap-4 ${
-                  cfg.alignment === "center" ? "justify-center" : cfg.alignment === "right" ? "justify-end" : ""
-                }`}
-              >
-                {renderActionBtn(ctaHref, ctaLabel, true)}
-                <Link
-                  to="/catalog"
-                  search={{ sort: "newest" }}
-                  className="inline-flex items-center gap-2 border border-ivory/35 px-7 py-3.5 text-xs font-medium tracking-[0.2em] uppercase text-ivory transition-colors hover:border-gold hover:text-gold"
-                  style={{ borderRadius: "var(--radius)" }}
-                >
-                  {copy.hero.secondaryCta}
-                </Link>
-              </div>
+          <picture><source media="(max-width: 639px)" srcSet={mobileImg} /><img src={desktopImg} alt="Mega Silver 925 jewelry campaign" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-right" /></picture>
+          <div className="retail-hero-content relative z-10">
+            <p className="text-xs font-semibold uppercase">{cfg.subtitle?.[lang] || cms.captions.heroEyebrow[lang]}</p>
+            <h1 className="retail-hero-title mt-5 font-sans font-semibold uppercase">{headline}</h1>
+            <p className="retail-hero-description mt-4 text-sm">{cfg.body?.[lang] || cms.captions.heroSubheadline[lang]}</p>
+            <div className="retail-hero-links mt-7">
+              {categories.slice(0, 4).map(cat => <Button asChild key={cat.id} className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog" search={{ category: cat.slug }}>{getLocalizedCategoryName(cat, lang)}</Link></Button>)}
+              <Button asChild className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog" search={{ sort: "popular" }}>{copy.sections.bestSellers}</Link></Button>
+              <Button asChild className="h-10 rounded-none text-[11px] uppercase"><Link to="/catalog">{cfg.ctaLabel?.[lang] || cms.captions.heroCta[lang]}</Link></Button>
             </div>
           </div>
         </section>
@@ -228,7 +178,7 @@ export function SectionRenderer({
           {...wrapProps}
           data-reveal
           style={customStyle}
-          className={`section-ivory ${padCls} ${cfg.customClass ?? ""} ${selectRing}`}
+          className={`retail-collections section-ivory ${padCls} ${cfg.customClass ?? ""} ${selectRing}`} 
         >
           {badge}
           <div className="store-container px-4 sm:px-6">
@@ -250,10 +200,10 @@ export function SectionRenderer({
                   key={cat.id}
                   to="/catalog"
                   search={{ category: cat.slug }}
-                  className="store-card group flex flex-col justify-between border border-border bg-card p-5 transition-all duration-300 hover:border-gold hover:bg-obsidian hover:text-ivory"
+                  className="retail-category group flex flex-col"
                 >
-                  <span className="text-[10px] tracking-[0.22em] uppercase text-gold">925</span>
-                  <span className="mt-8 font-editorial text-xl leading-tight">
+                  <img src={products.find(p => p.category_id === cat.id)?.images[0]?.url || editorialSilver} alt={getLocalizedCategoryName(cat, lang)} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <span className="mt-4 text-xs font-medium uppercase underline underline-offset-4">
                     {getLocalizedCategoryName(cat, lang)}
                   </span>
                 </Link>
@@ -283,7 +233,7 @@ export function SectionRenderer({
           {...wrapProps}
           data-reveal
           style={customStyle}
-          className={`section-ivory ${padCls} border-t border-border ${cfg.customClass ?? ""} ${selectRing}`}
+          className={`retail-product-section section-ivory ${padCls} ${cfg.customClass ?? ""} ${selectRing}`} 
         >
           {badge}
           <div className="store-container px-4 sm:px-6">
@@ -305,7 +255,11 @@ export function SectionRenderer({
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className={`mt-10 grid gap-4 ${pickGridCols(cfg.gridColumns)}`}>
+            <div className="mt-5 flex justify-end gap-1">
+              <Button variant="ghost" size="icon" aria-label="Previous products" onClick={() => railRef.current?.scrollBy({ left: -320, behavior: "smooth" })}><ChevronLeft /></Button>
+              <Button variant="ghost" size="icon" aria-label="Next products" onClick={() => railRef.current?.scrollBy({ left: 320, behavior: "smooth" })}><ChevronRight /></Button>
+            </div>
+            <div ref={railRef} className="retail-product-rail">
               {items.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -329,7 +283,7 @@ export function SectionRenderer({
           {...wrapProps}
           data-reveal
           style={customStyle}
-          className={`section-obsidian ${padCls} ${cfg.customClass ?? ""} ${selectRing}`}
+          className={`retail-story section-obsidian ${padCls} ${cfg.customClass ?? ""} ${selectRing}`} 
         >
           {badge}
           <div className="store-container grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">

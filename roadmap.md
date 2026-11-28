@@ -15,3 +15,7 @@
   - [x] Fix Telegram manager handle to `@BEKZOD_DJUMAYEV` (`https://t.me/BEKZOD_DJUMAYEV`) across DB & code
   - [x] Tighten checkout name & address validation
 - [x] Add the uploaded logo to the desktop/mobile store header and footer, preserving the admin logo override, and replace the browser favicon.
+## Missoma-inspired storefront redesign
+- [x] Match reference navigation, campaign layout, product rows, category photography, and footer while retaining Mega Silver branding and editable content.
+- [x] Add a dismissible welcome/sign-up window using the existing account flow; no sign-up discount.
+- [x] Verify category navigation, wishlist, account link, cart, and desktop/mobile layouts; preserve payment safeguards.
