@@ -78,7 +78,7 @@ function HomePage() {
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
-  useCinematicScroll(sectionsRef, cms.theme.animationsEnabled !== false && !previewMode, cms.sections, lang);
+  useCinematicScroll(sectionsRef, cms.theme.animationsEnabled !== false && !previewMode, cms.sections);
 
   const handleSelectSection = (instanceId: string) => {
     setSelectedSectionId(instanceId);

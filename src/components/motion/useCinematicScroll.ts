@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 /** Scoped to the storefront; native scrolling also works in Telegram. */
-export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, enabled: boolean, revision: unknown, language: string) {
+export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, enabled: boolean, revision: unknown) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !enabled) return;
@@ -39,7 +39,7 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
         });
         root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(section => {
           if (section.classList.contains("cinema-collections")) return;
-          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article"), { y: 35, opacity: 0.7 }, {
+          gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 55, opacity: 0.25 }, {
             y: 0, opacity: 1, stagger: 0.08, duration: 1,
             scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub: 0.6 },
           });
@@ -48,12 +48,6 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
               scale: 1, yPercent: 7, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
             });
           }
-        });
-        root.querySelectorAll<HTMLElement>("[data-scroll-text]").forEach(text => {
-          gsap.fromTo(text.querySelectorAll(".cinema-scroll-word"), { opacity: 0.22 }, {
-            opacity: 1, stagger: 0.12, ease: "none",
-            scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 55%", scrub: 0.4 },
-          });
         });
       }, root);
       const refresh = () => ScrollTrigger.refresh();
@@ -72,5 +66,5 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
     void start();
     motion.addEventListener("change", update);
     return () => { active = false; motion.removeEventListener("change", update); dispose?.(); };
-  }, [rootRef, enabled, revision, language]);
+  }, [rootRef, enabled, revision]);
 }
