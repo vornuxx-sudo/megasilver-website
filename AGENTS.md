@@ -34,3 +34,4 @@ use the editor.
 - The reference-inspired storefront reuses CMS sections, shared product cards and existing account/checkout flows; presentation must not invent promotions or bypass payment review.
 - The welcome dialog sends visitors to the existing account flow rather than collecting unconnected newsletter emails; section settings provide owner-editable imagery and copy.
 - Cinematic homepage motion is scoped to a cleanup-safe GSAP hook with native sticky stages; reduced motion, disabled animations, and builder previews retain a browsable static layout.
+- Scroll-revealed information uses accessible word spans fed by existing CMS captions, keeping text editable and fully readable without animation.

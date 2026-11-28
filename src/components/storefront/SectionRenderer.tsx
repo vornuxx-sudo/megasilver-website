@@ -32,6 +32,7 @@ import { t } from "@/locales/translations";
 import type { Category, HomeSectionConfig, Language, Product, SiteContent, StoreSettings } from "@/lib/types";
 import editorialSilver from "@/assets/editorial-silver.jpg";
 import heroJewelry from "@/assets/hero-jewelry.jpg";
+import { ScrollText } from "@/components/motion/ScrollText";
 
 interface SectionRendererProps {
   section: HomeSectionConfig;
@@ -287,6 +288,11 @@ export function SectionRenderer({
           className={`retail-story section-obsidian ${padCls} ${cfg.customClass ?? ""} ${selectRing}`} 
         >
           {badge}
+          <div className="cinema-story-intro">
+            <p className="cinema-story-eyebrow">{cfg.subtitle?.[lang] || copy.sections.editorialEyebrow}</p>
+            <h2>{title}</h2>
+            <ScrollText text={body} className="cinema-statement" />
+          </div>
           <div className="store-container grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
             <div className="overflow-hidden border border-ivory/10">
               <img src={img} alt={title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
@@ -298,7 +304,7 @@ export function SectionRenderer({
               <h2 className="mt-4 font-editorial text-4xl font-normal leading-tight text-ivory sm:text-5xl">
                 {title}
               </h2>
-              <p className="mt-6 text-base leading-relaxed text-silver/85">{body}</p>
+              <ScrollText text={cms.captions.aboutBody[lang] || copy.sections.authenticityBody} className="mt-6 text-base leading-relaxed text-silver/85" />
               <div className="mt-8">
                 {renderActionBtn(cfg.ctaHref || "/catalog", cfg.ctaLabel?.[lang] || copy.hero.cta, false)}
               </div>
@@ -349,16 +355,14 @@ export function SectionRenderer({
               <h2 className="mt-4 font-editorial text-3xl font-normal text-foreground">
                 {cms.captions.aboutTitle[lang] || copy.sections.authenticityTitle}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {cms.captions.aboutBody[lang] || copy.sections.authenticityBody}
-              </p>
+              <ScrollText text={cms.captions.aboutBody[lang] || copy.sections.authenticityBody} className="mt-3 text-sm leading-relaxed text-muted-foreground" />
             </div>
             <div className="border-t border-obsidian/20 pt-6">
               <Sparkles className="h-5 w-5 text-gold stroke-[1.5]" />
               <h2 className="mt-4 font-editorial text-3xl font-normal text-foreground">
                 {cms.captions.careTitle[lang] || copy.sections.careTitle}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{cms.captions.careBody[lang]}</p>
+              <ScrollText text={cms.captions.careBody[lang]} className="mt-3 text-sm leading-relaxed text-muted-foreground" />
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
                 {copy.sections.careSteps.map((step) => (
                   <li key={step} className="flex gap-2">
@@ -373,7 +377,7 @@ export function SectionRenderer({
               <h2 className="mt-4 font-editorial text-3xl font-normal text-foreground">
                 {copy.sections.exchangeTitle}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{exchangePolicy}</p>
+              <ScrollText text={exchangePolicy} className="mt-3 text-sm leading-relaxed text-muted-foreground" />
               {cms.captions.deliveryInfo[lang] && (
                 <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                   {cms.captions.deliveryInfo[lang]}
