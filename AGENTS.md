@@ -33,5 +33,5 @@ use the editor.
 
 - The reference-inspired storefront reuses CMS sections, shared product cards and existing account/checkout flows; presentation must not invent promotions or bypass payment review.
 - The welcome dialog sends visitors to the existing account flow rather than collecting unconnected newsletter emails; section settings provide owner-editable imagery and copy.
-- The camera homepage uses full-resolution 24fps atlases with at most three decoded sheets, stable framing, and one shared eased progress on the Lenis frame loop so imagery and panels cannot drift; reduced motion, disabled animations, and builder previews show static campaign and product panels.
+- The homepage uses lightweight GPU-accelerated GSAP photographic scroll animations (`useCinematicScroll`) with direct 1:1 native scroll tracking on touch devices and smooth Lenis scrolling on desktop, avoiding heavy frame-sequence canvas atlases.
 - Only an explicit same-origin owner draft message enables builder selection mode; ordinary iframe previews must retain storefront scrolling and navigation.

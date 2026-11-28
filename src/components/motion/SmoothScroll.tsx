@@ -5,6 +5,7 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (disabled || reduced || isCoarsePointer) return;
 
     let active = true;
     let rafId = 0;
@@ -18,7 +19,6 @@ export function SmoothScroll({ disabled }: { disabled?: boolean }) {
     rafId = requestAnimationFrame(raf);
 
     void (async () => {
-      if (disabled || reduced || isCoarsePointer) return;
       const { default: Lenis } = await import("lenis");
       if (!active) return;
 

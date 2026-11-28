@@ -5,6 +5,8 @@ import { getStorefrontData } from "@/lib/store.functions";
 import { useStore } from "@/storefront/StoreContext";
 import { applyCustomCss, applyStoreTheme } from "@/lib/theme-engine";
 import { SectionRenderer } from "@/components/storefront/SectionRenderer";
+import { WelcomeDialog } from "@/components/storefront/WelcomeDialog";
+import { useCinematicScroll } from "@/components/motion/useCinematicScroll";
 import type { SiteContent } from "@/lib/types";
 import { isBuilderPreviewMessage } from "@/lib/builder-preview";
 
@@ -77,6 +79,7 @@ function HomePage() {
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
+  useCinematicScroll(sectionsRef, cms.theme.animationsEnabled !== false && !previewMode, cms.sections);
 
   const handleSelectSection = (instanceId: string) => {
     setSelectedSectionId(instanceId);
@@ -89,7 +92,8 @@ function HomePage() {
   };
 
   return (
-    <div ref={sectionsRef} className="retail-storefront cinema-storefront camera-storefront">
+    <div ref={sectionsRef} className="retail-storefront cinema-storefront">
+      <WelcomeDialog cms={cms} />
       {cms.sections
         .filter((s) => s.visible)
         .map((section, idx) => {

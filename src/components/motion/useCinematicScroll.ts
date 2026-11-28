@@ -15,14 +15,16 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
       root.dataset['motion'] = 'on';
       const ctx = gsap.context(() => {
         const headerOffset = () => document.querySelector(".cinema-header")?.getBoundingClientRect().height ?? 64;
+        const isTouch = window.matchMedia("(pointer: coarse)").matches;
+        const scrub = isTouch ? true : 0.45;
         root.querySelectorAll<HTMLElement>(".cinema-hero").forEach(hero => {
           gsap.fromTo(hero.querySelector(".cinema-hero-image"), { scale: 1.04 }, {
-            scale: 1.11, yPercent: -3, ease: "none",
-            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8 },
+            scale: 1.11, yPercent: -3, ease: "none", force3D: true,
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub },
           });
           gsap.to(hero.querySelector(".cinema-hero-copy"), {
-            y: -20, ease: "none",
-            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8 },
+            y: -20, ease: "none", force3D: true,
+            scrollTrigger: { trigger: hero, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub },
           });
           gsap.from(hero.querySelectorAll(".cinema-enter"), { y: 20, opacity: 0, stagger: 0.08, duration: 1.1, ease: "power3.out" });
         });
@@ -31,22 +33,22 @@ export function useCinematicScroll(rootRef: RefObject<HTMLDivElement | null>, en
           const viewport = section.querySelector<HTMLElement>(".cinema-collection-window");
           if (!track || !viewport) return;
           gsap.to(track, {
-            x: () => -Math.max(0, track.scrollWidth - viewport.clientWidth), ease: "none",
-            scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
+            x: () => -Math.max(0, track.scrollWidth - viewport.clientWidth), ease: "none", force3D: true,
+            scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub, invalidateOnRefresh: true },
           });
           gsap.fromTo(section.querySelector(".cinema-collection-progress"), { scaleX: 0 }, {
-            scaleX: 1, ease: "none", scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: true },
+            scaleX: 1, ease: "none", force3D: true, scrollTrigger: { trigger: section, start: () => `top top+=${headerOffset()}`, end: "bottom bottom", scrub: true },
           });
         });
         root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(section => {
           if (section.classList.contains("cinema-collections")) return;
           gsap.fromTo(section.querySelectorAll("h2, .retail-product-rail article, .cinema-story-copy"), { y: 24 }, {
-            y: 0, stagger: 0.04, duration: 1,
-            scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub: 0.6 },
+            y: 0, stagger: 0.04, duration: 1, force3D: true,
+            scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub },
           });
           if (section.classList.contains("retail-story")) {
             gsap.fromTo(section.querySelector("img"), { scale: 1.08, yPercent: -3 }, {
-              scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
+              scale: 1, yPercent: 0, ease: "none", force3D: true, scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub },
             });
           }
         });
