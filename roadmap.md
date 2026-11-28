@@ -54,3 +54,8 @@
 - [x] Verify signed-in checkout, mobile layout, interactions and reduced motion.
 - [x] Separate major storefront sections and checkout animations into dedicated components, centralize editable defaults and animation settings in `src/config/siteConfig.ts`, and add `ARCHITECTURE.md` for Claude Code.
 - [x] Review the additional uploaded checkout brief and incorporate compatible requirements without weakening payment review.
+
+## Claude Code modularization audit
+- [x] Move the remaining footer section and its panel animation into dedicated files under `src/components/`.
+- [x] Centralize remaining footer motion settings and refresh the architecture editing guide.
+- [x] Run regression tests and verify the storefront footer after the file moves.

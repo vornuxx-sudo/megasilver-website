@@ -2,7 +2,7 @@
 
 ## Stack and packages
 
-- TanStack Start v1 and TanStack Router: React 19, TypeScript, Vite, server rendering and file routes. Keep this bootstrap; do not introduce React Router or an App.tsx page switcher.
+- TanStack Start v1 (1.168.61) and TanStack Router (1.170.42): React 19, TypeScript 5.8 and Vite 8, server rendering and file routes. Keep this bootstrap; do not introduce React Router or an App.tsx page switcher.
 - Tailwind CSS v4 and shadcn/Radix UI: semantic tokens in `src/styles.css`, reusable controls under `src/components/ui/`.
 - TanStack Query: cached storefront loaders and shared catalog reads.
 - Lovable Cloud: shared catalog, inventory, orders, authentication, media and owner-editable content.
@@ -19,7 +19,7 @@
 - `DEFAULT_THEME`, built-in theme presets and `siteConfig.theme`: source-editable brand color/font defaults.
 - `DEFAULT_SITE_CONTENT`: trilingual brand copy, contacts, FAQ, section defaults and payment defaults.
 - `translations`, `FOOTER_COPY`, `LIQUID_COPY`: storefront captions and checkout labels.
-- `SITE_ANIMATION`: active scroll and liquid-card spring/tilt/wave/focus settings.
+- `SITE_ANIMATION`: scroll, navigation spotlight, footer reveal/magnetic/mist motion, and liquid-card spring/tilt/wave/focus settings.
 
 **Precedence:** saved `/admin` CMS/theme values override source defaults. `src/lib/cms-defaults.ts` retains compatibility exports and merge/localization helpers. CSS uses semantic roles, not component-level hardcoded colors; scoped glass roles are in `src/components/checkout/liquid-checkout.css`.
 
@@ -51,7 +51,9 @@ src/routes/__root.tsx
           LiquidFocusField (shared sliding focus outline)
           LiquidPaymentCard (LiquidCreditCard.tsx)
           LiquidSubmitButton (LiquidPayButton.tsx)
-    Footer → ContactSection / existing contact subparts
+    Footer → footer/ContactSection
+      MagneticButton
+      HelloPanel → Mist / WriteToUs / Postcard
     CartDrawer / Toaster
 ```
 
@@ -65,7 +67,26 @@ Each major CMS section is under `src/components/storefront/`. `section-context.t
 - `src/components/LiquidCreditCard.tsx`: pointer tilt, wave inertia, ripple and transfer-detail flip.
 - `src/components/LiquidPayButton.tsx`: request processing wave and tap compression.
 - `src/components/checkout/LiquidFocusField.tsx`: layout-shared focus spring.
-- Footer contact motion remains scoped to its existing contact section; no frame atlases or floating ring decoration.
+- `src/components/footer/HelloPanel.tsx`: fitted lettering, scroll-linked panel reveal and mist lifecycle.
+- `src/components/footer/MagneticButton.tsx`: pointer-following contact CTA.
+- `src/components/footer/mist.ts`: low-resolution WebGL light rendering, stopped offscreen.
+- `src/components/footer/useInView.ts`: shared one-time reveal observer.
+- Footer CSS lives alongside its components in `src/components/footer/small-machines.css`; no frame atlases or floating ring decoration are used by the current storefront.
+
+## Editing map for Claude Code
+
+| Change                                                     | Source                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Brand defaults, translated copy, contacts, section imagery | `src/config/siteConfig.ts` (`DEFAULT_SITE_CONTENT`, `translations`, `FOOTER_COPY`, `LIQUID_COPY`) |
+| Brand palette and theme presets                            | `src/config/siteConfig.ts` (`DEFAULT_THEME`, `BUILTIN_THEME_PRESETS`)                             |
+| Scroll, card, focus, navigation and footer motion          | `src/config/siteConfig.ts` (`SITE_ANIMATION`)                                                     |
+| Navbar and bottom dock                                     | `src/components/Header.tsx`, `src/components/ui/limelight-nav.tsx`                                |
+| Homepage sections                                          | `src/components/storefront/`, one file per section                                                |
+| Liquid checkout shell, card and request button             | `src/components/LiquidGlassCheckout.tsx`, `LiquidCreditCard.tsx`, `LiquidPayButton.tsx`           |
+| Contact footer and panel                                   | `src/components/footer/`                                                                          |
+| Actual product data, prices and available sizes            | `/admin` → shared live catalog; not static config                                                 |
+
+Central configuration contains meaningful design defaults and exposed physics controls, not shader geometry/noise math or every CSS implementation literal. Semantic CSS tokens in `src/styles.css` and the scoped checkout/footer styles remain the place for derived color roles, gradients and shadows. Runtime owner settings take precedence over source defaults; use the owner's draft/publish workflow when changing saved content. The old camera components are legacy code, not the active homepage.
 
 ## Boundaries and safeguards
 

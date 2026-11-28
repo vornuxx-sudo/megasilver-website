@@ -1036,6 +1036,33 @@ export const FOOTER_COPY = {
 } as const;
 
 export const SITE_ANIMATION = {
+  navigation: { spotlightDuration: 360, fadeDuration: 180 },
+  footer: {
+    sectionThreshold: 0.12,
+    panelThreshold: 0.25,
+    revealDelays: [0, 80, 170, 240, 320, 400, 480],
+    glyphStagger: 55,
+    sheenDuration: 7.5,
+    scrollRange: 0.85,
+    insetY: 5,
+    insetX: 4,
+    wordTravel: 10,
+    magneticX: 0.12,
+    magneticY: 0.18,
+    mist: {
+      initialTimeRange: 60,
+      dragStrength: 1.6,
+      maxDrag: 0.25,
+      maxDpr: 2,
+      resolutionScale: 0.4,
+      introDuration: 1800,
+      maxDelta: 0.05,
+      pointerFollow: 4,
+      hoverFollow: 2.5,
+      dragFollow: 6,
+      dragDecay: 1.8,
+    },
+  },
   scroll: {
     desktopScrub: 0.45,
     lerp: 0.16,
@@ -1046,6 +1073,9 @@ export const SITE_ANIMATION = {
     entranceTravel: 20,
     entranceStagger: 0.08,
     entranceDuration: 1.1,
+    entranceEase: "power3.out",
+    revealStart: "top 88%",
+    revealEnd: "top 40%",
     revealTravel: 24,
     revealStagger: 0.04,
     revealDuration: 1,

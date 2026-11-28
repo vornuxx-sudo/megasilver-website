@@ -1,3 +1,7 @@
+import { SITE_ANIMATION } from "@/config/siteConfig";
+
+const SETTINGS = SITE_ANIMATION.footer.mist;
+
 /**
  * Soft moving mesh gradient for the contact panel, kept dark: glowing pools of peach and orange up top, a
  * cream glow, violet and lilac below, a near-black navy corner, all over a deep indigo ground. Each colour is a Gaussian pool drifting on
@@ -97,14 +101,22 @@ export class Mist {
     uDrag: WebGLUniformLocation | null;
     uHover: WebGLUniformLocation | null;
     uIntro: WebGLUniformLocation | null;
-  } = {uRes: null, uTime: null, uMouse: null, uDrag: null, uHover: null, uIntro: null};
+  } = { uRes: null, uTime: null, uMouse: null, uDrag: null, uHover: null, uIntro: null };
   private raf = 0;
   private visible = false;
   private started = -1;
   private last = 0;
-  private time = Math.random() * 60;
-  private readonly mouse = {x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, hover: 0, thover: 0, tracking: false};
-  private readonly drag = {x: 0, y: 0, tx: 0, ty: 0};
+  private time = Math.random() * SETTINGS.initialTimeRange;
+  private readonly mouse = {
+    x: 0.5,
+    y: 0.5,
+    tx: 0.5,
+    ty: 0.5,
+    hover: 0,
+    thover: 0,
+    tracking: false,
+  };
+  private readonly drag = { x: 0, y: 0, tx: 0, ty: 0 };
   private readonly io: IntersectionObserver;
   private readonly ro: ResizeObserver;
 
@@ -112,7 +124,13 @@ export class Mist {
     private readonly canvas: HTMLCanvasElement,
     private readonly reduced: boolean,
   ) {
-    this.gl = canvas.getContext('webgl2', {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power'});
+    this.gl = canvas.getContext("webgl2", {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: "low-power",
+    });
     if (this.gl) this.setup(this.gl);
     this.io = new IntersectionObserver(([e]) => {
       this.visible = e?.isIntersecting ?? false;
@@ -135,12 +153,12 @@ export class Mist {
     const y = r.height ? 1 - (clientY - r.top) / r.height : 0.5;
     const m = this.mouse;
     if (inside && m.tracking) {
-      this.drag.tx += (x - m.tx) * 1.6;
-      this.drag.ty += (y - m.ty) * 1.6;
+      this.drag.tx += (x - m.tx) * SETTINGS.dragStrength;
+      this.drag.ty += (y - m.ty) * SETTINGS.dragStrength;
       const len = Math.hypot(this.drag.tx, this.drag.ty);
-      if (len > 0.25) {
-        this.drag.tx *= 0.25 / len;
-        this.drag.ty *= 0.25 / len;
+      if (len > SETTINGS.maxDrag) {
+        this.drag.tx *= SETTINGS.maxDrag / len;
+        this.drag.ty *= SETTINGS.maxDrag / len;
       }
     }
     m.tracking = inside;
@@ -152,11 +170,12 @@ export class Mist {
 
   private setup(gl: WebGL2RenderingContext) {
     const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
+      const s = gl.createShader(type);
+      if (!s) return null;
       gl.shaderSource(s, src);
       gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.warn('[mist]', gl.getShaderInfoLog(s));
+        console.warn("[mist]", gl.getShaderInfoLog(s));
         return null;
       }
       return s;
@@ -164,17 +183,19 @@ export class Mist {
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
     if (!vs || !fs) return;
-    const prog = gl.createProgram()!;
+    const prog = gl.createProgram();
+    if (!prog) return;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, 'aPos');
+    gl.bindAttribLocation(prog, 0, "aPos");
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.warn('[mist]', gl.getProgramInfoLog(prog));
+      console.warn("[mist]", gl.getProgramInfoLog(prog));
       return;
     }
     this.program = prog;
-    for (const n of ['uRes', 'uTime', 'uMouse', 'uDrag', 'uHover', 'uIntro'] as const) this.uniforms[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["uRes", "uTime", "uMouse", "uDrag", "uHover", "uIntro"] as const)
+      this.uniforms[n] = gl.getUniformLocation(prog, n);
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     const buf = gl.createBuffer();
@@ -186,7 +207,8 @@ export class Mist {
 
   private resize() {
     // It is all soft light under a blur: a small buffer is plenty.
-    const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.4;
+    const scale =
+      Math.min(window.devicePixelRatio || 1, SETTINGS.maxDpr) * SETTINGS.resolutionScale;
     const w = Math.max(1, Math.round(this.canvas.clientWidth * scale));
     const h = Math.max(1, Math.round(this.canvas.clientHeight * scale));
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -200,13 +222,14 @@ export class Mist {
     this.raf = 0;
     if (!this.visible || !this.program) return;
     this.draw();
-    const settling = this.mouse.hover > 0.001 || Math.abs(this.drag.x) + Math.abs(this.drag.y) > 1e-4;
+    const settling =
+      this.mouse.hover > 0.001 || Math.abs(this.drag.x) + Math.abs(this.drag.y) > 1e-4;
     if (!this.reduced || settling || this.intro() < 1) this.raf = requestAnimationFrame(this.loop);
   };
 
   private intro() {
     if (this.started < 0) return 0;
-    const k = Math.min(1, (performance.now() - this.started) / 1800);
+    const k = Math.min(1, (performance.now() - this.started) / SETTINGS.introDuration);
     return 1 - (1 - k) ** 3;
   }
 
@@ -215,19 +238,19 @@ export class Mist {
     if (!gl || !this.program) return;
     const now = performance.now();
     if (this.started < 0) this.started = now;
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0.016;
+    const dt = this.last ? Math.min(SETTINGS.maxDelta, (now - this.last) / 1000) : 0.016;
     this.last = now;
     if (!this.reduced) this.time += dt;
     const m = this.mouse;
-    const ease = 1 - Math.exp(-dt * 4);
+    const ease = 1 - Math.exp(-dt * SETTINGS.pointerFollow);
     m.x += (m.tx - m.x) * ease;
     m.y += (m.ty - m.y) * ease;
-    m.hover += (m.thover - m.hover) * (1 - Math.exp(-dt * 2.5));
+    m.hover += (m.thover - m.hover) * (1 - Math.exp(-dt * SETTINGS.hoverFollow));
     const g = this.drag;
-    const follow = 1 - Math.exp(-dt * 6);
+    const follow = 1 - Math.exp(-dt * SETTINGS.dragFollow);
     g.x += (g.tx - g.x) * follow;
     g.y += (g.ty - g.y) * follow;
-    const decay = Math.exp(-dt * 1.8);
+    const decay = Math.exp(-dt * SETTINGS.dragDecay);
     g.tx *= decay;
     g.ty *= decay;
 
@@ -247,6 +270,6 @@ export class Mist {
     cancelAnimationFrame(this.raf);
     this.io.disconnect();
     this.ro.disconnect();
-    this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    this.gl?.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

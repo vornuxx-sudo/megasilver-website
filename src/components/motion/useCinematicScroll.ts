@@ -60,7 +60,7 @@ export function useCinematicScroll(
             opacity: 0,
             stagger: physics.entranceStagger,
             duration: physics.entranceDuration,
-            ease: "power3.out",
+            ease: physics.entranceEase,
           });
         });
         root.querySelectorAll<HTMLElement>(".cinema-collections").forEach((section) => {
@@ -105,7 +105,12 @@ export function useCinematicScroll(
               stagger: physics.revealStagger,
               duration: physics.revealDuration,
               force3D: true,
-              scrollTrigger: { trigger: section, start: "top 88%", end: "top 40%", scrub },
+              scrollTrigger: {
+                trigger: section,
+                start: physics.revealStart,
+                end: physics.revealEnd,
+                scrub,
+              },
             },
           );
           if (section.classList.contains("retail-story")) {

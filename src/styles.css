@@ -8,7 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "./sections/SmallMachines/small-machines.css";
+@import "./components/footer/small-machines.css";
 @import "./components/checkout/liquid-checkout.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -39,7 +39,7 @@ body:has(.store-bottom-dock) { padding-bottom: calc(88px + max(env(safe-area-ins
   background: var(--nav-light);
   box-shadow: var(--nav-glow);
   transform: translateX(-50%);
-  transition: left 360ms ease, opacity 180ms ease;
+  transition: left var(--nav-spot-duration, 360ms) ease, opacity var(--nav-fade-duration, 180ms) ease;
 }
 .limelight-beam {
   position: absolute;
