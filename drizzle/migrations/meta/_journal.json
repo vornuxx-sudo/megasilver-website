@@ -50,6 +50,13 @@
       "when": 1795807810109,
       "tag": "0006_restrict_store_media_select_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795841901730,
+      "tag": "0007_enforce_granular_staff_rls_and_self_approval_block",
+      "breakpoints": true
     }
   ]
 }
