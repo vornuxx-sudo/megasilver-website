@@ -57,10 +57,10 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       mobile = window.innerWidth < 768;
       headerHeight = document.querySelector('.cinema-header')?.getBoundingClientRect().height ?? 64;
       panelHeight = cards[0]?.offsetHeight ?? 0;
-      const dpr = Math.min(mobile ? 2 : 1.5, window.devicePixelRatio || 1);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       canvasEl.width = Math.round(W*dpr); canvasEl.height = Math.round(H*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; dirty = true;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = mobile ? 'medium' : 'high'; dirty = true;
     };
     const observer = new ResizeObserver(resize); observer.observe(canvasEl); resize();
     const markReady = () => {
@@ -76,49 +76,62 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       if (animated) cache.request(0);
     }
     const timeout = window.setTimeout(markReady,5000);
+    let lastRequestedSheet = -1;
+    let lastRequestedNeighbors = true;
     const tick = (now: number) => {
       if(disposed || !W || !H) return;
       const rect = sectionEl.getBoundingClientRect();
       const dt = Math.min(.05,Math.max(0,(now-lastTime)/1000)); lastTime=now;
       if (!animated || rect.bottom < 0 || rect.top > window.innerHeight || document.hidden) return;
       const target = clampCamera((headerHeight-rect.top)/Math.max(1,rect.height-H));
+      const fastScroll = Math.abs(target - progress) > 0.025;
       const next = advanceCameraProgress(progress,target,dt);
       const playhead = cameraTime(next);
       const exactFrame = Math.min(CAMERA_FRAME_COUNT-1,playhead*CAMERA_FPS);
       const frame = Math.floor(exactFrame);
       const sheet = Math.floor(frame/CAMERA_SHEET_FRAMES);
+      const targetFrame = Math.min(CAMERA_FRAME_COUNT-1, Math.floor(cameraTime(target)*CAMERA_FPS));
+      const desiredSheet = fastScroll ? Math.floor(targetFrame/CAMERA_SHEET_FRAMES) : sheet;
+      const wantNeighbors = !fastScroll;
       const image = customFilm ? undefined : cache.get(sheet);
       if (!customFilm) {
-        cache.request(sheet);
-        // Never substitute an unrelated frame: retain the complete last scene until ready.
-        if (!image) return;
+        if (desiredSheet !== lastRequestedSheet || wantNeighbors !== lastRequestedNeighbors) {
+          lastRequestedSheet = desiredSheet;
+          lastRequestedNeighbors = wantNeighbors;
+          cache.request(desiredSheet, wantNeighbors);
+        }
       } else if (film) {
         if (!Number.isFinite(film.duration) || film.duration <= 0 || film.seeking) return;
         const time = playhead/20*film.duration;
         if (Math.abs(film.currentTime-time) > .04) film.currentTime = time;
       }
+      const moved = Math.abs(next - progress) > 1e-6;
       progress = next;
       const u = progress;
-      sectionEl.dataset['progress']=u.toFixed(4);
-      cards.forEach((card,i)=>{
-        const e = cameraCardAmount(u,i);
-        card.style.transform = mobile ? `translate3d(0,${(1-e)*100}%,0)` : `translate3d(${(cameraCards[i]?.side==='left'?-1:1)*(1-e)*100}%,0,0)`;
-        card.style.visibility = e<.002?'hidden':'visible';
-        card.inert = e<.6;
-      });
-      if(hero){const k=animated?cameraRange(u,.006,.07):0; hero.style.opacity=String(1-k);hero.style.transform=`translateY(${-k*26}px)`;hero.inert=k>.95;}
-      const out = cameraRange(u,.9,.97);
-      if(ending){ending.style.opacity=String(out);ending.style.transform=`translateY(${(1-out)*35}px)`;ending.inert=out<.6;}
-      if(rail){rail.style.opacity=String(cameraRange(u,.1,.16)*(1-cameraRange(u,.87,.92)));rail.style.setProperty('--camera-progress',String(cameraRange(u,.12,.88)));rail.querySelectorAll<HTMLElement>('[data-chapter]').forEach((node,i)=>node.toggleAttribute('data-active',i===(u<.39?0:u<.63?1:2)));}
+      if (moved || dirty) {
+        sectionEl.dataset['progress']=u.toFixed(4);
+        cards.forEach((card,i)=>{
+          const e = cameraCardAmount(u,i);
+          card.style.transform = mobile ? `translate3d(0,${(1-e)*100}%,0)` : `translate3d(${(cameraCards[i]?.side==='left'?-1:1)*(1-e)*100}%,0,0)`;
+          card.style.visibility = e<.002?'hidden':'visible';
+          card.inert = e<.6;
+        });
+        if(hero){const k=animated?cameraRange(u,.006,.07):0; hero.style.opacity=String(1-k);hero.style.transform=`translateY(${-k*26}px)`;hero.inert=k>.95;}
+        const out = cameraRange(u,.9,.97);
+        if(ending){ending.style.opacity=String(out);ending.style.transform=`translateY(${(1-out)*35}px)`;ending.inert=out<.6;}
+        if(rail){rail.style.opacity=String(cameraRange(u,.1,.16)*(1-cameraRange(u,.87,.92)));rail.style.setProperty('--camera-progress',String(cameraRange(u,.12,.88)));rail.querySelectorAll<HTMLElement>('[data-chapter]').forEach((node,i)=>node.toggleAttribute('data-active',i===(u<.39?0:u<.63?1:2)));}
+      }
       // A fixed film viewport prevents the image from lurching whenever a panel slides in.
       const w=W, h=mobile ? H-panelHeight*cameraRange(u,.08,.17) : H;
       const key=`${exactFrame.toFixed(2)}|${h.toFixed(1)}`;
-      if(!dirty && key===lastKey)return;lastKey=key;dirty=false;
+      if(!dirty && key===lastKey)return;
       if(film && customFilm) {
+        lastKey=key;dirty=false;
         film.style.width=`${w}px`;film.style.height=`${h}px`;
         return;
       }
       if(!image)return;
+      lastKey=key;dirty=false;
       const [fx,fy]=cameraFocal(playhead);
       const scale=Math.max(w/tileWidth,h/tileHeight);
       const sw=w/scale,sh=h/scale;
@@ -127,12 +140,14 @@ export function CameraStorefront({ section, cms, products, categories, previewMo
       ctx.clearRect(0,0,W,H);
       const draw = (bitmap: ImageBitmap, local: number) => ctx.drawImage(bitmap,(local%4)*tileWidth+sx,Math.floor(local/4)*tileHeight+sy,sw,sh,0,0,w,h);
       draw(image,frame%CAMERA_SHEET_FRAMES);
-      const following = Math.min(CAMERA_FRAME_COUNT-1,frame+1);
-      const nextImage = cache.get(Math.floor(following/CAMERA_SHEET_FRAMES));
-      if (nextImage && exactFrame > frame) {
-        ctx.globalAlpha = exactFrame-frame;
-        draw(nextImage,following%CAMERA_SHEET_FRAMES);
-        ctx.globalAlpha = 1;
+      if (!fastScroll) {
+        const following = Math.min(CAMERA_FRAME_COUNT-1,frame+1);
+        const nextImage = cache.get(Math.floor(following/CAMERA_SHEET_FRAMES));
+        if (nextImage && exactFrame > frame) {
+          ctx.globalAlpha = exactFrame-frame;
+          draw(nextImage,following%CAMERA_SHEET_FRAMES);
+          ctx.globalAlpha = 1;
+        }
       }
       if(poster)poster.style.opacity='0';
       sectionEl.dataset['frame']=String(frame);

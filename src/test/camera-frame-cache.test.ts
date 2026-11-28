@@ -24,4 +24,29 @@ describe('Camera frame memory', () => {
     cache.dispose();
     images.forEach(image => expect(image.close).toHaveBeenCalledOnce());
   });
+
+  it('aborts skipped sheet downloads immediately during a fast scroll', async () => {
+    const signals = new Map<string, AbortSignal>();
+    vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
+      if (init?.signal) signals.set(url, init.signal);
+      if (url === '5') {
+        return Promise.resolve({ ok: true, blob: async () => new Blob() });
+      }
+      return new Promise((_, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      });
+    }));
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ close: vi.fn() })));
+
+    const cache = new CameraFrameCache(['0', '1', '2', '3', '4', '5'], vi.fn());
+    cache.request(0);
+    expect(signals.get('0')?.aborted).toBe(false);
+    expect(signals.get('1')?.aborted).toBe(false);
+
+    cache.request(5, false);
+    expect(signals.get('0')?.aborted).toBe(true);
+    expect(signals.get('1')?.aborted).toBe(true);
+    await vi.waitFor(() => expect(Boolean(cache.get(5))).toBe(true));
+    cache.dispose();
+  });
 });
