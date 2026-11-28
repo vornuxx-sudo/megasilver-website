@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Menu, Search, ShieldCheck, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Home, Menu, Search, ShieldCheck, ShoppingBag, User, X, Gem } from "lucide-react";
 import { useStore } from "@/storefront/StoreContext";
 import { t } from "@/locales/translations";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,7 @@ import type { SiteContent } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { getLocalizedCategoryName } from "@/lib/cms-defaults";
 import logoAsset from "@/assets/mega-silver-logo.png.asset.json";
+import { LimelightNav } from "@/components/ui/limelight-nav";
 
 export function Header() {
   const { lang, setLang, cartCount, wishlist, setCartOpen } = useStore();
@@ -110,11 +111,17 @@ export function Header() {
             <select aria-label="Language" value={lang} onChange={event => { const value = event.target.value; if (value === "uz" || value === "ru" || value === "en") setLang(value); }} className="retail-language text-[10px] uppercase bg-transparent">
               <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
             </select>
-            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/account" aria-label={userEmail ? "Account" : "Sign in"}><User /></Link></Button>
-            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/wishlist" aria-label={navWishlist}><Heart /><span className="sr-only">{wishlist.length}</span></Link></Button>
-            <Button variant="ghost" size="icon" onClick={() => setCartOpen(true)} aria-label={copy.nav.cart} className="relative"><ShoppingBag />{cartCount > 0 && <span className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{cartCount}</span>}</Button>
             {isStaff && <Button asChild variant="ghost" size="icon"><Link to="/admin" aria-label={copy.nav.admin}><ShieldCheck /></Link></Button>}
           </div>
+        </div>
+        <div className="flex justify-center px-3 pb-2">
+          <LimelightNav activeId={pathname === "/" ? "home" : pathname.startsWith("/catalog") || pathname.startsWith("/product/") ? "catalog" : pathname.startsWith("/wishlist") ? "wishlist" : pathname.startsWith("/account") ? "account" : ""} items={[
+            { id: "home", icon: <Home />, label: navHome, to: "/" },
+            { id: "catalog", icon: <Gem />, label: navCatalog, to: "/catalog" },
+            { id: "wishlist", icon: <Heart />, label: navWishlist, to: "/wishlist", count: wishlist.length },
+            { id: "account", icon: <User />, label: userEmail ? (lang === "ru" ? "Аккаунт" : lang === "en" ? "Account" : "Hisob") : (lang === "ru" ? "Войти" : lang === "en" ? "Sign in" : "Kirish"), to: "/account" },
+            { id: "cart", icon: <ShoppingBag />, label: copy.nav.cart, onClick: () => setCartOpen(true), count: cartCount },
+          ]} />
         </div>
         {menuOpen && <nav aria-label="Mobile navigation" className="retail-mobile-menu border-t border-border bg-background p-5 lg:hidden">
           <Link to="/" onClick={() => setMenuOpen(false)}>{navHome}</Link>

@@ -39,3 +39,7 @@
 ## Clean contact footer reference
 - [x] Rebuild the shared footer as a split editorial contact section with lightweight moving light, fitted SVG lettering, and real Mega Silver contact links.
 - [x] Verify owner-editable content, Telegram/phone/navigation actions, desktop/mobile layouts, reduced motion, and preview health.
+
+## Limelight navigation
+- [x] Integrate the uploaded icon navigation with existing storefront pages, editable captions, logo and cart.
+- [x] Verify navigation, spotlight, cart and desktop/mobile layout.

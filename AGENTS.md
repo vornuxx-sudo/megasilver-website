@@ -35,3 +35,4 @@ use the editor.
 - The welcome dialog sends visitors to the existing account flow rather than collecting unconnected newsletter emails; section settings provide owner-editable imagery and copy.
 - The homepage uses lightweight GPU-accelerated GSAP photographic scroll animations (`useCinematicScroll`) with direct 1:1 native scroll tracking on touch devices and smooth Lenis scrolling on desktop, avoiding heavy frame-sequence canvas atlases.
 - Only an explicit same-origin owner draft message enables builder selection mode; ordinary iframe previews must retain storefront scrolling and navigation.
+- Shared storefront icon navigation uses the route-controlled LimelightNav with existing links and cart actions, so the spotlight stays synchronized with browser navigation.
