@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795799377008,
+      "tag": "0000_create_mega_silver_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795800262823,
+      "tag": "0001_add_cms_and_english_support",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795801983107,
+      "tag": "0002_restrict_has_role_to_self",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795803867746,
+      "tag": "0003_owner_control_center_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795803939280,
+      "tag": "0004_payment_receipts_rls_and_click_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795805678374,
+      "tag": "0005_add_store_builder_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795807810109,
+      "tag": "0006_restrict_store_media_select_to_admins",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795841901730,
+      "tag": "0007_enforce_granular_staff_rls_and_self_approval_block",
+      "breakpoints": true
+    }
+  ]
+}

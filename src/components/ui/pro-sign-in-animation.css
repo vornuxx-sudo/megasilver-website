@@ -1,0 +1,93 @@
+@keyframes floo-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes floo-orbit { to { transform: rotate(360deg); } }
+@keyframes floo-wave { 0% { transform: scale(1); opacity: 0; } 10% { opacity: .9; } 100% { transform: scale(3.3); opacity: 0; } }
+@keyframes floo-in-a { from { transform: rotate(-140deg) scale(.6); opacity: 0; } }
+@keyframes floo-in-b { from { transform: rotate(140deg) scale(.6); opacity: 0; } }
+@keyframes floo-blink { 50% { opacity: 0; } }
+@keyframes floo-sweep { 0%, 60% { left: -50%; } 100% { left: 130%; } }
+
+.floo-signin {
+  --tx: 0px; --ty: 0px;
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+  background: #07080c; color: #fafafa;
+}
+.floo-signin .floo-defs { position: absolute; width: 0; height: 0; }
+.floo-signin .glow {
+  position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(circle at 50% 45%, rgba(2,238,255,.16), rgba(75,100,191,.1) 35%, transparent 65%);
+  transition: opacity .6s; opacity: .7;
+}
+.floo-signin.is-hovering .glow { opacity: 1; }
+.floo-signin .rings {
+  position: absolute; z-index: -1; left: 50%; top: 50%; width: 2000px; height: 2000px; max-width: none;
+  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))); pointer-events: none;
+}
+.floo-signin .rings circle { fill: none; transform-origin: 1000px 1000px; }
+.floo-signin .rings .base { stroke: rgba(255,255,255,.06); stroke-width: 1.5; }
+.floo-signin .rings .arc {
+  stroke: url(#floo-arc-gradient); stroke-width: 3; stroke-linecap: round;
+  animation: floo-in-a 1.6s ease-out both, floo-orbit var(--duration) linear infinite;
+}
+.floo-signin .rings .arc.reverse { animation: floo-in-b 1.6s ease-out both, floo-orbit var(--duration) linear infinite reverse; }
+.floo-signin .rings .wave { stroke: #02eeff; stroke-width: 2; opacity: 0; animation: floo-wave 6s ease-out infinite; }
+.floo-signin .rings .wave-b { animation-delay: -3s; }
+.floo-signin.is-hovering .rings .wave { animation-duration: 2.4s; }
+
+.floo-signin .top {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; font-size: 13px; color: #9aa0b0;
+}
+.floo-signin .top img { height: 24px; }
+.floo-signin .join a { margin-left: 8px; color: #fafafa; display: inline-flex; align-items: center; gap: 4px; }
+.floo-signin .join svg { width: 14px; height: 14px; }
+
+.floo-signin .col {
+  width: min(380px, calc(100% - 32px)); margin: auto; padding: 32px 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.floo-signin .mark { width: 48px; height: 48px; margin: 0 auto 8px; filter: drop-shadow(0 0 18px rgba(2,238,255,.4)); }
+.floo-signin h1 { text-align: center; font-size: 28px; font-weight: 600; margin: 0; }
+.floo-signin .sub { text-align: center; color: #9aa0b0; font-size: 14px; margin: 0 0 12px; }
+.floo-signin .rise { animation: floo-rise .7s ease-out both; }
+.floo-signin .field {
+  display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 12px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: #9aa0b0; font-size: 14px;
+}
+.floo-signin .field-active { border-color: rgba(2,238,255,.6); }
+.floo-signin .field .ic { width: 18px; height: 18px; }
+.floo-signin .field .eye { margin-left: auto; }
+.floo-signin .caret { width: 1px; height: 16px; background: #02eeff; animation: floo-blink 1s steps(1) infinite; }
+.floo-signin .forgot { align-self: flex-end; font-size: 13px; color: #9aa0b0; }
+.floo-signin .primary, .floo-signin .soc {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.floo-signin .primary { background: #fafafa; color: #0b0b0f; border: 0; }
+.floo-signin .primary svg { width: 16px; height: 16px; }
+.floo-signin .primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(2,238,255,.45), transparent); transform: skewX(-20deg);
+  animation: floo-sweep 4s ease-in-out infinite;
+}
+.floo-signin .soc { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #fafafa; }
+.floo-signin .soc svg { width: 18px; height: 18px; }
+.floo-signin .or { display: flex; align-items: center; gap: 12px; color: #9aa0b0; font-size: 12px; }
+.floo-signin .or i { flex: 1; height: 1px; background: rgba(255,255,255,.1); }
+.floo-signin .foot {
+  width: 100%; display: flex; justify-content: space-between; padding: 20px 28px; font-size: 12px; color: #6b7080;
+}
+.floo-signin .foot nav { display: flex; gap: 16px; }
+
+.floo-signin .eyebrow { text-align: center; margin: 0; font-size: 11px; letter-spacing: .22em; color: #d6b25e; }
+.floo-signin .tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.floo-signin .tabs button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: #b4bac8; font-size: 13px; cursor: pointer; }
+.floo-signin .tabs button[data-on="true"] { background: #fafafa; color: #0b0b0f; font-weight: 600; }
+.floo-signin .form { display: flex; flex-direction: column; gap: 12px; }
+.floo-signin .form input { height: 48px; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #fafafa; font-size: 14px; outline: none; }
+.floo-signin .form input::placeholder { color: #8d94a6; }
+.floo-signin .form input:focus { border-color: rgba(2,238,255,.7); box-shadow: 0 0 0 3px rgba(2,238,255,.15); }
+.floo-signin .primary:disabled { opacity: .6; }
+.floo-signin .notice { padding: 14px; border-radius: 12px; border: 1px solid rgba(214,178,94,.5); background: rgba(255,255,255,.05); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .floo-signin *, .floo-signin *::after { animation: none !important; }
+}
