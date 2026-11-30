@@ -157,7 +157,6 @@ export const Component = ({ children }: { children?: React.ReactNode }) => {
             </button>
             <div className="or rise"><i />or<i /></div>
             <button className="soc rise" type="button"><Icon name="google" />Continue with Google</button>
-            <button className="soc rise" type="button"><Icon name="facebook" />Continue with Facebook</button>
           </main>
 
           <footer className="foot">

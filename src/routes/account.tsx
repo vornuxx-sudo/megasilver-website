@@ -138,7 +138,7 @@ function AccountPage() {
     }
   };
 
-  const handleOAuth = async (provider: "google" | "facebook") => {
+  const handleOAuth = async (provider: "google") => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/account` },
@@ -203,9 +203,9 @@ function AccountPage() {
           </form>
         )}
         <div className="or rise"><i />or<i /></div>
-        {(["google", "facebook"] as const).map((p) => (
+        {(["google"] as const).map((p) => (
           <button key={p} type="button" className="soc rise" onClick={() => handleOAuth(p)}>
-            <svg viewBox={p === "facebook" ? "0 0 512 512" : "0 0 24 24"} aria-hidden="true"><use href={`#floo-${p}`} /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#floo-${p}`} /></svg>
             Continue with {p.charAt(0).toUpperCase() + p.slice(1)}
           </button>
         ))}
